@@ -62,9 +62,8 @@ code, kbd, pre, .np-mono { font-family: var(--np-mono); font-variant-ligatures: 
 .np-icon-btn { display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: .65rem; color: var(--muted-foreground); cursor: pointer; transition: background-color .15s, color .15s; }
 .np-icon-btn:hover { background: var(--muted); color: var(--foreground); }
 .np-icon-btn .np-icon { width: 1.2rem; height: 1.2rem; }
-.np-theme .np-t-light, .np-theme .np-t-dark { display: none; }
-.np-theme[data-voodoo-theme-mode="light"] .np-t-system, .np-theme[data-voodoo-theme-mode="dark"] .np-t-system { display: none; }
-.np-theme[data-voodoo-theme-mode="light"] .np-t-light, .np-theme[data-voodoo-theme-mode="dark"] .np-t-dark { display: block; }
+.np-theme .np-t-system, .np-theme .np-t-light, .np-theme .np-t-dark { display: none; }
+.np-theme[data-voodoo-theme="light"] .np-t-light, .np-theme[data-voodoo-theme="dark"] .np-t-dark, .np-theme:not([data-voodoo-theme]) .np-t-light { display: block; }
 .np-mobile { border-top: 1px solid var(--border); padding: .5rem 0 1rem; }
 .np-mobile .container { display: grid; gap: .15rem; }
 .np-mobile .np-nav-link { padding: .65rem .75rem; font-size: 1rem; }

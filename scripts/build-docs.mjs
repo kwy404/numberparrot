@@ -152,7 +152,7 @@ ${TICKETS.filter((g) => g.file !== exclude)
 </div>`;
 
 function themeButton() {
-  return `<button type="button" class="np-icon-btn np-theme" v-theme-toggle.cycle aria-label="Color theme: follow the system, light or dark" title="Color theme">${icon("monitor", "np-icon np-t-system")}${icon("sun", "np-icon np-t-light")}${icon("moon", "np-icon np-t-dark")}</button>`;
+  return `<button type="button" class="np-icon-btn np-theme" v-theme-toggle aria-label="Switch between light and dark theme" title="Light or dark theme">${icon("monitor", "np-icon np-t-system")}${icon("sun", "np-icon np-t-light")}${icon("moon", "np-icon np-t-dark")}</button>`;
 }
 
 const NAV = [
@@ -254,6 +254,7 @@ function layout({ file, title, description, body, jsonld, ogType }) {
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#F7FBF6" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0E1A14" media="(prefers-color-scheme: dark)">
+<script>(function(){var r=document.documentElement,m=document.querySelectorAll('meta[name="theme-color"]'),c=[],d,l,i;for(i=0;i<m.length;i++){c.push(m[i].content);var q=m[i].media||"";if(/dark/.test(q))d=m[i].content;else if(/light/.test(q))l=m[i].content}function s(){var t=r.getAttribute("data-theme");for(var j=0;j<m.length;j++)m[j].content=t==="dark"&&d?d:t==="light"&&l?l:c[j]}s();new MutationObserver(s).observe(r,{attributes:true,attributeFilter:["data-theme"]})})();</script>
   <meta property="og:type" content="${ogType}">
   <meta property="og:site_name" content="numberparrot">
   <meta property="og:title" content="${esc(fullTitle)}">
