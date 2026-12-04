@@ -6,6 +6,21 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-04
+
+### Added
+
+- Compact number words are read in every locale: `parse("1.5K", "en-US")` is `1500`, `parse("1,5 Mio.", "de-DE")` is `1500000`, `parse("3億", "ja-JP")` is `300000000`. The words come from `Intl.NumberFormat` with `notation: "compact"` in short and long form, so they follow the locale. `parseCurrency`, `detect` and `parseColumn` read them too, and `parseColumn` tries the compact words of every candidate locale.
+
+### Fixed
+
+- A compact suffix used to be dropped without a warning, so `"1,5 Mio."` could come back as `1.5`. It is now multiplied out, or rejected in `strict` mode when the locale does not use that word.
+
+### Changed
+
+- Documentation site redesigned as an interpreting booth, in light and dark, and translated into English, Portuguese, Spanish and Japanese. READMEs in the same four languages.
+- Site fonts are self hosted.
+
 ## [1.1.0] - 2026-10-16
 
 ### Added
