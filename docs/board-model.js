@@ -1,9 +1,10 @@
-// Pure logic of the world board, the departures board and the locale picker.
-// Shared by the browser (app.js) and the docs build (scripts/build-docs.mjs), which
-// prerenders the first state of every widget into the static HTML.
+// Pure logic of the hall board, the verbatim record, the locale picker and the paste box.
+// Shared by the browser (site.js) and the site build (site/build.mjs), which prerenders
+// the first state of every widget into the static HTML. Every sentence comes from the
+// strings of the page language, set with setStrings() (site/i18n/*.json, group "js").
 import { detect, getLocaleInfo, parse, parseColumn, parseCurrency, tryParse } from "./numberparrot.js";
 
-/** 39 locales grouped by region: [locale, airport code, city, currency]. */
+/** 39 locales grouped by region: [locale, code, city, currency]. City names are translated by the page strings. */
 export const REGIONS = [
   {
     id: "americas",
@@ -11,11 +12,11 @@ export const REGIONS = [
     places: [
       ["en-US", "JFK", "New York", "USD"],
       ["en-CA", "YYZ", "Toronto", "CAD"],
-      ["fr-CA", "YUL", "Montréal", "CAD"],
+      ["fr-CA", "YUL", "Montreal", "CAD"],
       ["es-MX", "MEX", "Mexico City", "MXN"],
-      ["pt-BR", "GRU", "São Paulo", "BRL"],
+      ["pt-BR", "GRU", "Sao Paulo", "BRL"],
       ["es-AR", "EZE", "Buenos Aires", "ARS"],
-      ["es-CO", "BOG", "Bogotá", "COP"],
+      ["es-CO", "BOG", "Bogota", "COP"],
       ["es-CL", "SCL", "Santiago", "CLP"],
     ],
   },
@@ -30,7 +31,7 @@ export const REGIONS = [
       ["it-IT", "FCO", "Rome", "EUR"],
       ["nl-NL", "AMS", "Amsterdam", "EUR"],
       ["pt-PT", "LIS", "Lisbon", "EUR"],
-      ["de-CH", "ZRH", "Zürich", "CHF"],
+      ["de-CH", "ZRH", "Zurich", "CHF"],
       ["sv-SE", "ARN", "Stockholm", "SEK"],
       ["pl-PL", "WAW", "Warsaw", "PLN"],
       ["cs-CZ", "PRG", "Prague", "CZK"],
@@ -77,19 +78,30 @@ export const REGIONS = [
 ];
 
 export const PLACES = REGIONS.flatMap((region) =>
-  region.places.map(([locale, iata, city, currency]) => ({ locale, iata, city, currency, region: region.id })),
+  region.places.map(([locale, code, city, currency]) => ({ locale, code, city, currency, region: region.id })),
 );
 
-export const MODES = {
-  number: { a: "parseFloat", b: "numberparrot", hint: "Type a number in any format. Every tile writes it the local way, then reads it back." },
-  currency: { a: "parseFloat", b: "parseCurrency", hint: "Every tile prints the amount in its own currency, then reads the price back." },
-  detect: { a: "Written back", b: "Reading", hint: "Type a string as you found it. Every tile reads it the way its locale would." },
-};
+// Strings of the page language ------------------------------------------------------------
+let S = {};
+/** Sets the strings of the page language (the "js" group of site/i18n/<lang>.json). */
+export function setStrings(strings) {
+  S = strings;
+}
+const fill = (text, vars = {}) => String(text).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
+/** The translated name of a city on the board. */
+export const cityName = (place) => (S.cities && S.cities[place.locale]) || place.city;
+/** The translated name of a region. */
+export const regionName = (region) => (S.regions && S.regions[region.id]) || region.name;
+/** Text with {placeholders} filled in. */
+export const say = (key, vars) => fill(key.split(".").reduce((o, k) => (o ? o[k] : undefined), S) ?? key, vars);
+
+export const MODES = ["number", "currency", "detect"];
+const modeText = (mode) => (S.modes && S.modes[mode]) || { a: "", b: "", hint: "" };
 
 export const EXAMPLES = {
   number: ["1234567.891", "-98765.4321", "0.5", "1.234,56"],
   currency: ["1234.56", "19.99", "-250", "1000000"],
-  detect: ["1,234", "1.234,56", "1 234,5", "12,34,567.89", "١٬٢٣٤٫٥٦", "(1.234,56)", "1'234.5"],
+  detect: ["1,234", "1.234,56", "1 234,5", "12,34,567.89", "١٬٢٣٤٫٥٦", "(1.234,56)", "1'234.5", "1,5 Mio."],
 };
 
 const cache = new Map();
@@ -108,15 +120,81 @@ export const show = (n) => (Object.is(n, -0) ? "-0" : String(n));
 // Intl wraps some signs and currencies in invisible bidi marks; they do not belong on screen.
 const clean = (s) => s.replace(/[؜‎‏]/g, "");
 
+// Reasons and errors of the library are written in English; the site shows them in the page language.
+const REASONS = [
+  [/^No digits found$/, "noDigits"],
+  [/^"(.*)" cannot appear inside a number$/, "cannotAppear", ["s"]],
+  [/^Separators are not positioned like any number format$/, "badPositions"],
+  [/^No separators: a whole number$/, "wholeNumber"],
+  [/^Arabic decimal and group separators are unambiguous$/, "arabic"],
+  [/^Both "\." and "," appear; the last one, "(.)", is the decimal separator$/, "both", ["d"]],
+  [/^Mixed group separators$/, "mixedGroups"],
+  [/^"(.)" groups digits, so "(.)" is the decimal separator$/, "groupsDigits", ["g", "d"]],
+  [/^"(.)" repeats, so it separates groups of digits$/, "repeats", ["c"]],
+  [/^"(.)" is followed by 1 digit, so it is the decimal separator$/, "followedOne", ["c"]],
+  [/^"(.)" is followed by (\d+) digits, so it is the decimal separator$/, "followedMany", ["c", "n"]],
+  [/^"(.)" follows more than 3 digits, so it cannot separate thousands$/, "tooLong", ["c"]],
+  [/^"(.)" follows a zero, so it is the decimal separator$/, "afterZero", ["c"]],
+  [/^"(.)" followed by exactly 3 digits can be a thousands or a decimal separator; (\S+) reads it as thousands$/, "threeThousands", ["c", "l"]],
+  [/^"(.)" followed by exactly 3 digits can be a thousands or a decimal separator; (\S+) reads it as decimal$/, "threeDecimal", ["c", "l"]],
+  [/^"(.*)" separates groups of digits in a whole number$/, "wholeGroups", ["g"]],
+  [/^No cell is a number$/, "noCell"],
+  [/^No cell settles the format; (\S+) reads "(.)" as the decimal separator$/, "noSettle", ["l", "d"]],
+  [/^Whole numbers only: every format reads them the same$/, "wholeOnly"],
+  [/^(\d+) of (\d+) cells use "(.)" as the decimal separator, for example (.*)$/, "cellVotes", ["n", "t", "d", "cell"]],
+  [/^(.*) \(row (\d+)\) shows that "(.)" is the decimal separator$/, "rowShows", ["cell", "row", "d"]],
+];
+/** The reason text of detect() or parseColumn() in the page language. */
+export function reasonText(reason) {
+  for (const [re, key, names = []] of REASONS) {
+    const m = re.exec(reason);
+    if (!m) continue;
+    const vars = {};
+    names.forEach((n, i) => (vars[n] = m[i + 1]));
+    const text = S.reasons && S.reasons[key];
+    return text ? fill(text, vars) : reason;
+  }
+  return reason;
+}
+const ERRORS = [
+  [/^Empty input$/, "empty"],
+  [/^More than one percent sign$/, "twoPercent"],
+  [/^Unexpected text "(.*)"$/, "unexpectedText"],
+  [/^Unexpected character "(.*)"$/, "unexpectedChar"],
+  [/^Group separator after the decimal separator$/, "groupAfterDecimal"],
+  [/^Group separators are in the wrong places$/, "wrongPlaces"],
+  [/^Decimal separator without digits on both sides$/, "decimalNoDigits"],
+  [/^Two separators in a row$/, "twoSeparators"],
+  [/^"(.*)" is not a separator of this locale$/, "notSeparator"],
+  [/^More than one sign$/, "twoSigns"],
+  [/^Parentheses combined with a sign$/, "parenSign"],
+  [/^Unbalanced parentheses$/, "unbalanced"],
+  [/^Different group separators mixed$/, "mixedGroups"],
+  [/^More than one decimal separator$/, "multipleDecimals"],
+  [/^No digits found$/, "noDigits"],
+  [/^Number is not finite$/, "notFinite"],
+  [/^Number is too large$/, "tooLarge"],
+];
+/** The message of a rejected value in the page language (the English message of tryParse() is matched). */
+export function errorText(message) {
+  for (const [re, key] of ERRORS) {
+    const m = re.exec(message);
+    if (!m) continue;
+    const text = S.errors && S.errors[key];
+    return text ? fill(text, { token: m[1] ?? "" }) : message;
+  }
+  return message;
+}
+
 /** The number the visitor means, whatever format they typed it in. */
 export function readNumber(text) {
   const t = String(text ?? "").trim();
-  if (t === "") return { value: NaN, note: "Type a number to fill the board." };
+  if (t === "") return { value: NaN, note: say("board.noteEmpty") };
   const n = Number(t);
   if (Number.isFinite(n)) return { value: n, note: "" };
   const d = detect(t);
-  if (Number.isFinite(d.value)) return { value: d.value, note: `Read "${t}" as ${show(d.value)} first.` };
-  return { value: NaN, note: `"${t}" is not a number in any locale on the board.` };
+  if (Number.isFinite(d.value)) return { value: d.value, note: say("board.noteReadFirst", { t, v: show(d.value) }) };
+  return { value: NaN, note: say("board.noteNotNumber", { t }) };
 }
 
 function numberTile(place, value) {
@@ -145,16 +223,16 @@ function currencyTile(place, value) {
 
 function detectTile(place, text, best) {
   const value = parse(text, place.locale);
-  if (Number.isNaN(value)) return { s: "NaN", a: "not a number here", as: "muted", b: "Rejected", bs: "bad" };
+  if (Number.isNaN(value)) return { s: "NaN", a: say("board.notHere"), as: "muted", b: say("board.rejected"), bs: "bad" };
   const back = clean(nf(place.locale, { maximumFractionDigits: 20 }).format(value));
   const same = value === best;
-  return { s: show(value), a: back, as: "muted", b: same ? "Best guess" : "Other reading", bs: same ? "ok" : "alt" };
+  return { s: show(value), a: back, as: "muted", b: same ? say("board.best") : say("board.other"), bs: same ? "ok" : "alt" };
 }
 
-/** Everything the world board shows for one input and mode. Pure. */
+/** Everything the hall board shows for one input and mode. Pure. */
 export function computeBoard(text, mode = "number") {
-  const m = MODES[mode] ? mode : "number";
-  const out = { mode: m, labels: MODES[m], note: "", tiles: [], wrong: 0, right: 0, total: PLACES.length, summary: "", bubble: "", detect: null };
+  const m = MODES.includes(mode) ? mode : "number";
+  const out = { mode: m, labels: modeText(m), note: "", tiles: [], wrong: 0, right: 0, total: PLACES.length, summary: "", bubble: "", detect: null };
   if (m === "detect") {
     const t = String(text ?? "");
     const d = detect(t);
@@ -170,18 +248,22 @@ export function computeBoard(text, mode = "number") {
       value: show(d.value),
       ambiguous: d.ambiguous,
       confidence,
-      reason: d.reason,
-      verdict: Number.isNaN(d.value) ? "Not a number" : d.ambiguous ? "Ambiguous" : "Clear",
-      readings: [...readings].map(([value, count]) => ({ value, count, best: value === show(d.value) })),
+      reason: reasonText(d.reason),
+      verdict: Number.isNaN(d.value) ? say("board.verdictNone") : d.ambiguous ? say("board.verdictAmbiguous") : say("board.verdictClear"),
+      readings: [...readings].map(([value, count]) => ({
+        value,
+        count: say(count === 1 ? "board.localeOne" : "board.localeMany", { n: count }),
+        best: value === show(d.value),
+      })),
       decimal: d.decimal ?? "none",
       group: d.group ?? "none",
     };
     out.bubble = Number.isNaN(d.value) ? "NaN?" : d.ambiguous ? `${show(d.value)}?` : `${show(d.value)}!`;
     out.summary = Number.isNaN(d.value)
-      ? "No locale on the board reads this as a number."
+      ? say("board.sumNone")
       : d.ambiguous
-        ? `Ambiguous: ${out.right} locales read ${show(d.value)}, ${out.wrong} read something else.`
-        : `${out.right} of ${out.total} locales read ${show(d.value)}.`;
+        ? say("board.sumAmbiguous", { right: out.right, wrong: out.wrong, v: show(d.value) })
+        : say("board.sumClear", { right: out.right, total: out.total, v: show(d.value) });
     return out;
   }
   const { value, note } = readNumber(text);
@@ -196,19 +278,24 @@ export function computeBoard(text, mode = "number") {
   out.bubble = `${show(value)}!`;
   out.wrong = out.tiles.filter((x) => x.as === "bad").length;
   out.right = out.tiles.filter((x) => x.bs === "ok").length;
-  out.summary = `parseFloat is wrong in ${out.wrong} of ${out.total} locales. ${m === "currency" ? "parseCurrency" : "numberparrot"} reads ${out.right === out.total ? "every one" : `${out.right}`} back.`;
+  out.summary = say("board.sumWrong", {
+    wrong: out.wrong,
+    total: out.total,
+    fn: m === "currency" ? "parseCurrency" : "numberparrot",
+    rest: out.right === out.total ? say("board.everyOne") : out.right,
+  });
   return out;
 }
 
-/** Initial state of the world board. */
+/** Initial state of the hall board. */
 export function boardState(text = EXAMPLES.number[0], mode = "number") {
   return { text, mode, b: computeBoard(text, mode) };
 }
 
-// Departures board --------------------------------------------------------------------
-// Flights: a number leaves its locale written the local way. Status is what parseFloat
-// did with it: ON TIME (right), DIVERTED (a wrong number) or CANCELLED (NaN).
-const FLIGHTS = [
+// Verbatim record -----------------------------------------------------------------------------
+// Sessions: a delegate speaks a number written the local way. The verdict is what parseFloat
+// made of it: VERBATIM (right), MISHEARD (a wrong number) or LOST (NaN).
+const SESSIONS = [
   ["pt-BR", 1234.56, "decimal"],
   ["de-CH", 1234567.89, "decimal"],
   ["en-IN", 1234567.89, "decimal"],
@@ -228,38 +315,41 @@ const FLIGHTS = [
   ["it-IT", 19.99, "currency"],
   ["en-CA", 1234.56, "decimal"],
   ["pl-PL", 2500.75, "decimal"],
+  ["en-US", 1500, "compact"],
+  ["de-DE", 2500000, "compact"],
 ];
 
-export function departures() {
-  return FLIGHTS.map(([locale, value, style], i) => {
+/** The record of all sessions, with the status keys verbatim, misheard and lost. */
+export function record() {
+  return SESSIONS.map(([locale, value, style], i) => {
     const place = PLACES.find((p) => p.locale === locale);
     const options =
       style === "currency"
         ? { style: "currency", currency: place.currency }
         : style === "percent"
           ? { style: "percent" }
-          : { maximumFractionDigits: 20 };
+          : style === "compact"
+            ? { notation: "compact", compactDisplay: "short" }
+            : { maximumFractionDigits: 20 };
     const s = clean(nf(locale, options).format(value));
     const pf = parseFloat(s);
     const np = style === "currency" ? parseCurrency(s, locale).amount : parse(s, locale);
-    const hh = String(6 + Math.floor((i * 37) / 60)).padStart(2, "0");
-    const mm = String((i * 37) % 60).padStart(2, "0");
     return {
-      time: `${hh}:${mm}`,
-      flight: `${place.iata} ${String(100 + i * 47).slice(-3)}`,
-      from: place.city.toUpperCase(),
+      no: String(i + 1).padStart(2, "0"),
+      from: cityName(place),
       locale,
       written: s,
       pf: show(pf),
       np: show(np),
-      status: pf === value ? "ON TIME" : Number.isNaN(pf) ? "CANCELLED" : "DIVERTED",
+      status: pf === value ? "verbatim" : Number.isNaN(pf) ? "lost" : "misheard",
+      right: np === value,
     };
   });
 }
 
 // Locale picker ---------------------------------------------------------------------------
-const NAMES = { " ": "space", " ": "no-break space", " ": "narrow no-break space", "'": "apostrophe", "’": "apostrophe", "−": "minus sign U+2212" };
-const nice = (ch) => (NAMES[ch] ? `${NAMES[ch]}` : ch);
+const NAMES = { " ": "space", " ": "nbsp", " ": "nnbsp", "'": "apostrophe", "’": "apostrophe", "−": "minus" };
+const nice = (ch) => (NAMES[ch] ? say(`card.name.${NAMES[ch]}`) : ch);
 
 /** What the locale picker card shows for one locale and one test string. */
 export function localeCard(locale, text = "") {
@@ -269,34 +359,35 @@ export function localeCard(locale, text = "") {
   const value = t.trim() === "" ? NaN : parse(t, place.locale);
   return {
     locale: place.locale,
-    title: `${place.city} (${place.iata})`,
+    title: cityName(place),
     decimal: nice(info.decimal),
     group: nice(info.group),
-    minus: info.minusSign === "-" ? "hyphen minus" : nice(info.minusSign),
+    minus: info.minusSign === "-" ? say("card.name.hyphen") : nice(info.minusSign),
     digits: info.digits.slice(0, 10),
     system: info.numberingSystem,
     sample: clean(nf(place.locale, { maximumFractionDigits: 2 }).format(1234567.89)),
     money: clean(nf(place.locale, { style: "currency", currency: place.currency }).format(-1234.5)),
     example: clean(nf(place.locale, { maximumFractionDigits: 2 }).format(1234.56)),
-    result: t.trim() === "" ? "Type a number" : show(value),
+    result: t.trim() === "" ? say("card.typeNumber") : show(value),
     ok: t.trim() !== "" && !Number.isNaN(value),
   };
 }
 
 // Paste and see ---------------------------------------------------------------------------
-// The box at the top of the home page. Whatever the visitor pastes (one value, a column,
-// a spreadsheet row) is split into cells and read as one column with parseColumn, so the
-// clear cells decide the format of the unclear ones. Every row also shows what
-// parseFloat makes of the same text.
+// The floor microphone at the top of the home page. Whatever the visitor pastes (one value, a
+// column, a spreadsheet row) is split into cells and read as one column with parseColumn, so
+// the clear cells decide the format of the unclear ones. Every row also shows what parseFloat
+// makes of the same text.
 
-/** Samples for the chips under the paste box. */
+/** Samples for the chips under the paste box: [string key, text]. */
 export const PASTES = [
-  { label: "Bank export", text: "1.234,56\n-87,90\n12,5\n1.000.000,00\n0,29" },
-  { label: "Price list", text: "$1,299.00\n$89.90\n($12.45)\n$0.29" },
-  { label: "Unclear column", text: "1,234\n5,678\n9,5" },
-  { label: "Spreadsheet row", text: "1 234,56\t12 000\t-0,5\t3,75" },
-  { label: "Arabic digits", text: "١٬٢٣٤٫٥٦\n٧٫٥\n٣٠٠" },
-  { label: "One value", text: "1,234" },
+  { key: "bank", text: "1.234,56\n-87,90\n12,5\n1.000.000,00\n0,29" },
+  { key: "prices", text: "$1,299.00\n$89.90\n($12.45)\n$0.29" },
+  { key: "unclear", text: "1,234\n5,678\n9,5" },
+  { key: "row", text: "1 234,56\t12 000\t-0,5\t3,75" },
+  { key: "arabic", text: "١٬٢٣٤٫٥٦\n٧٫٥\n٣٠٠" },
+  { key: "compact", text: "1,5 Mio.\n2,5 Mio.\n800 Tsd." },
+  { key: "one", text: "1,234" },
 ];
 
 const MAX_ROWS = 40;
@@ -318,8 +409,8 @@ export function computePaste(text) {
     return {
       empty: true,
       cells: [],
-      headline: "Paste numbers here: one value, a column or a row copied from a spreadsheet.",
-      reason: "Pico reads them all in one format and shows what parseFloat would have done.",
+      headline: say("paste.emptyHeadline"),
+      reason: say("paste.emptyReason"),
       confidence: 0,
       ambiguous: false,
       read: 0,
@@ -328,6 +419,9 @@ export function computePaste(text) {
       total: "",
       more: 0,
       json: "[]",
+      bubble: say("paste.bubbleEmpty"),
+      counter: "",
+      moreText: "",
     };
   }
   const col = parseColumn(cells);
@@ -348,10 +442,11 @@ export function computePaste(text) {
       if (money.symbol !== null && money.currency) currency = money.currency;
     } else {
       const why = tryParse(raw, locale);
-      note = why.ok ? "" : why.message;
+      note = why.ok ? "" : errorText(why.message);
     }
     return {
       key: `${i}:${raw}`,
+      i: String(i),
       raw,
       pf: show(pf),
       np: ok ? show(value) : "NaN",
@@ -363,14 +458,14 @@ export function computePaste(text) {
   });
   const read = rows.filter((r) => r.ok).length;
   let headline;
-  if (col.locale === null) headline = "None of this is a number in any format Pico knows.";
-  else if (col.ambiguous) headline = `Could go either way. Read the ${locale} way, with "${col.decimal}" as the decimal separator.`;
-  else headline = `Read as ${locale}, with "${col.decimal}" as the decimal separator.`;
-  let reason = col.reason;
+  if (col.locale === null) headline = say("paste.noneHeadline");
+  else if (col.ambiguous) headline = say("paste.ambiguousHeadline", { locale, decimal: col.decimal });
+  else headline = say("paste.clearHeadline", { locale, decimal: col.decimal });
+  let reason = reasonText(col.reason);
   if (cells.length === 1 && col.ambiguous) {
     const d = detect(cells[0]);
     const other = d.alternatives.find((v) => !Object.is(v, col.values[0]));
-    if (other !== undefined) reason = `"${cells[0]}" can also mean ${show(other)}. Paste the rest of the column and the other cells will settle it.`;
+    if (other !== undefined) reason = say("paste.alsoMeans", { cell: cells[0], other: show(other) });
   }
   return {
     empty: false,
@@ -385,5 +480,8 @@ export function computePaste(text) {
     total: read > 1 ? show(round(sum)) : "",
     more: all.length - cells.length,
     json: JSON.stringify(rows.map((r) => (r.ok ? Number(r.np) : null))),
+    bubble: wrong ? say("paste.bubbleWrong", { n: wrong }) : say("paste.bubbleAll"),
+    counter: say("paste.readOf", { read, count: cells.length }),
+    moreText: say("paste.more", { n: all.length - cells.length }),
   };
 }

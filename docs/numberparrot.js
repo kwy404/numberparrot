@@ -162,6 +162,108 @@ function fail(code, message) {
   return { ok: false, code, message };
 }
 
+// src/locale.ts
+var cache = /* @__PURE__ */ new Map();
+function partsOf(nf, value) {
+  return nf.formatToParts(value);
+}
+function part(parts, type, fallback) {
+  for (const p of parts) if (p.type === type) return p.value;
+  return fallback;
+}
+function cacheKey(locale) {
+  if (locale === void 0) return "";
+  return typeof locale === "string" ? locale : locale.join(",");
+}
+function unique(values) {
+  return values.filter((v, i) => v !== "" && values.indexOf(v) === i);
+}
+function localeData(locale) {
+  const key = cacheKey(locale);
+  const hit = cache.get(key);
+  if (hit) return hit;
+  const tags = locale === void 0 ? void 0 : typeof locale === "string" ? locale : [...locale];
+  const nf = new Intl.NumberFormat(tags, { useGrouping: true });
+  const resolved = nf.resolvedOptions();
+  const main = partsOf(nf, -1234567.891);
+  const plus = partsOf(new Intl.NumberFormat(tags, { signDisplay: "always" }), 1);
+  const percent = partsOf(new Intl.NumberFormat(tags, { style: "percent" }), 0.5);
+  const sci = partsOf(new Intl.NumberFormat(tags, { notation: "scientific" }), 12345);
+  const plain = new Intl.NumberFormat(tags, { useGrouping: false, maximumFractionDigits: 0 });
+  let digits = "";
+  for (let d = 0; d < 10; d++) digits += plain.format(d);
+  const info = {
+    locale: resolved.locale,
+    numberingSystem: resolved.numberingSystem,
+    decimal: part(main, "decimal", "."),
+    group: part(main, "group", ","),
+    minusSign: part(main, "minusSign", "-"),
+    plusSign: part(plus, "plusSign", "+"),
+    percentSign: part(percent, "percentSign", "%"),
+    exponent: part(sci, "exponentSeparator", "E"),
+    digits
+  };
+  const decimal = prepare(info.decimal) || ".";
+  const group = prepare(info.group) || " ";
+  const exponent = prepare(info.exponent) || "E";
+  const altDecimal = decimal === "\u066B" ? ["."] : [];
+  const decimals = unique([decimal, ...altDecimal]);
+  const altGroup = decimal === "," ? ["."] : decimal === "." ? [","] : ["\u066C", ","];
+  const groups = unique([group, " ", "'", ...altGroup]).filter((g) => !decimals.includes(g));
+  const data = {
+    info,
+    decimal,
+    group,
+    exponent,
+    strict: { decimals: [decimal], groups: [group] },
+    loose: { decimals, groups }
+  };
+  cache.set(key, data);
+  return data;
+}
+function getLocaleInfo(locale) {
+  return localeData(locale).info;
+}
+var compactCache = /* @__PURE__ */ new WeakMap();
+function compactUnits(data) {
+  let units = compactCache.get(data);
+  if (units) return units;
+  const found = /* @__PURE__ */ new Map();
+  const tag = data.info.locale;
+  for (const compactDisplay of ["short", "long"]) {
+    let nf;
+    try {
+      nf = new Intl.NumberFormat(tag, { notation: "compact", compactDisplay, numberingSystem: "latn" });
+    } catch {
+      continue;
+    }
+    for (let e = 3; e <= 15; e++) {
+      const parts = nf.formatToParts(10 ** e);
+      const word = parts.find((p) => p.type === "compact")?.value.trim();
+      if (!word || found.has(word)) continue;
+      const shown = parts.filter((p) => p.type === "integer").map((p) => p.value).join("");
+      if (/^10*$/.test(shown)) found.set(word, e - (shown.length - 1));
+    }
+  }
+  units = found;
+  compactCache.set(data, units);
+  return units;
+}
+function compactExponent(token, data, strict) {
+  const units = compactUnits(data);
+  const bare = token.endsWith(".") ? token.slice(0, -1) : token;
+  const direct = units.get(token) ?? units.get(bare) ?? units.get(`${bare}.`);
+  if (direct !== void 0 || strict) return direct ?? null;
+  const lower = bare.toLowerCase();
+  let hit = null;
+  for (const [word, e] of units) {
+    if (word.toLowerCase().replace(/\.$/, "") !== lower) continue;
+    if (hit !== null && hit !== e) return null;
+    hit = e;
+  }
+  return hit;
+}
+
 // src/core.ts
 var DEFAULT_EXPONENTS = ["e", "E", "\xD710^", "x10^", "*10^"];
 function escapeRe(s) {
@@ -199,10 +301,21 @@ function currencyLike(text, data, strict) {
   if (letters === 0) return false;
   return letters <= 5 || resolveCurrency(text, data) !== null;
 }
-function scanAffix(text, isPrefix, state, data, strict) {
+function scanAffix(text, isPrefix, state, data, strict, also = []) {
   let token = "";
   const flush = () => {
     if (token === "") return null;
+    if (!isPrefix && state.compact === null) {
+      let exponent = compactExponent(token, data, strict);
+      for (let i = 0; exponent === null && i < also.length; i++) {
+        exponent = compactExponent(token, also[i], strict);
+      }
+      if (exponent !== null) {
+        state.compact = exponent;
+        token = "";
+        return null;
+      }
+    }
     if (state.currency !== null) return fail("INVALID_AFFIX", `Unexpected text "${token}"`);
     if (!currencyLike(token, data, strict)) {
       return fail(
@@ -254,7 +367,7 @@ function scan(raw, data, options = {}, seps = options.strict ? data.strict : dat
   if (start < 0) {
     const inf = s.indexOf("\u221E");
     if (inf < 0) return fail("NO_DIGITS", "No digits found");
-    const state2 = { negative: false, plus: false, paren: 0, percent: 0, currency: null };
+    const state2 = { negative: false, plus: false, paren: 0, percent: 0, currency: null, compact: null };
     const f2 = scanAffix(s.slice(0, inf), true, state2, data, strict) ?? scanAffix(s.slice(inf + 1), false, state2, data, strict);
     if (f2) return f2;
     if (state2.paren === 1) return fail("INVALID_SIGN", "Unbalanced parentheses");
@@ -327,8 +440,8 @@ function scan(raw, data, options = {}, seps = options.strict ? data.strict : dat
   if (strict && decimalAt >= 0 && (intRuns.join("") === "" || frac === "")) {
     return fail("INVALID_SEPARATOR", "Decimal separator without digits on both sides");
   }
-  const state = { negative: false, plus: false, paren: 0, percent: 0, currency: null };
-  const f = scanAffix(prefix, true, state, data, strict) ?? scanAffix(suffix, false, state, data, strict);
+  const state = { negative: false, plus: false, paren: 0, percent: 0, currency: null, compact: null };
+  const f = scanAffix(prefix, true, state, data, strict, options.compactIn) ?? scanAffix(suffix, false, state, data, strict, options.compactIn);
   if (f) return f;
   if (state.paren === 1) return fail("INVALID_SIGN", "Unbalanced parentheses");
   if (state.paren === 2 && (state.negative || state.plus)) {
@@ -339,7 +452,7 @@ function scan(raw, data, options = {}, seps = options.strict ? data.strict : dat
     negative: state.negative || state.paren === 2,
     int: intRuns.join(""),
     frac,
-    exp,
+    exp: exp + (state.compact ?? 0),
     percent: state.percent,
     currencyText: state.currency,
     decimal: decimalAt >= 0 ? marks[decimalAt] : null,
@@ -352,69 +465,6 @@ function toNumber(scan2, keepPercent = false) {
   const shift = keepPercent ? 0 : scan2.percent;
   const text = `${scan2.negative ? "-" : ""}${scan2.int || "0"}.${scan2.frac || "0"}e${scan2.exp - shift}`;
   return Number(text);
-}
-
-// src/locale.ts
-var cache = /* @__PURE__ */ new Map();
-function partsOf(nf, value) {
-  return nf.formatToParts(value);
-}
-function part(parts, type, fallback) {
-  for (const p of parts) if (p.type === type) return p.value;
-  return fallback;
-}
-function cacheKey(locale) {
-  if (locale === void 0) return "";
-  return typeof locale === "string" ? locale : locale.join(",");
-}
-function unique(values) {
-  return values.filter((v, i) => v !== "" && values.indexOf(v) === i);
-}
-function localeData(locale) {
-  const key = cacheKey(locale);
-  const hit = cache.get(key);
-  if (hit) return hit;
-  const tags = locale === void 0 ? void 0 : typeof locale === "string" ? locale : [...locale];
-  const nf = new Intl.NumberFormat(tags, { useGrouping: true });
-  const resolved = nf.resolvedOptions();
-  const main = partsOf(nf, -1234567.891);
-  const plus = partsOf(new Intl.NumberFormat(tags, { signDisplay: "always" }), 1);
-  const percent = partsOf(new Intl.NumberFormat(tags, { style: "percent" }), 0.5);
-  const sci = partsOf(new Intl.NumberFormat(tags, { notation: "scientific" }), 12345);
-  const plain = new Intl.NumberFormat(tags, { useGrouping: false, maximumFractionDigits: 0 });
-  let digits = "";
-  for (let d = 0; d < 10; d++) digits += plain.format(d);
-  const info = {
-    locale: resolved.locale,
-    numberingSystem: resolved.numberingSystem,
-    decimal: part(main, "decimal", "."),
-    group: part(main, "group", ","),
-    minusSign: part(main, "minusSign", "-"),
-    plusSign: part(plus, "plusSign", "+"),
-    percentSign: part(percent, "percentSign", "%"),
-    exponent: part(sci, "exponentSeparator", "E"),
-    digits
-  };
-  const decimal = prepare(info.decimal) || ".";
-  const group = prepare(info.group) || " ";
-  const exponent = prepare(info.exponent) || "E";
-  const altDecimal = decimal === "\u066B" ? ["."] : [];
-  const decimals = unique([decimal, ...altDecimal]);
-  const altGroup = decimal === "," ? ["."] : decimal === "." ? [","] : ["\u066C", ","];
-  const groups = unique([group, " ", "'", ...altGroup]).filter((g) => !decimals.includes(g));
-  const data = {
-    info,
-    decimal,
-    group,
-    exponent,
-    strict: { decimals: [decimal], groups: [group] },
-    loose: { decimals, groups }
-  };
-  cache.set(key, data);
-  return data;
-}
-function getLocaleInfo(locale) {
-  return localeData(locale).info;
 }
 
 // src/parse.ts
@@ -606,8 +656,8 @@ function separators(decimal, group) {
   const groups = group ? [group] : [];
   return { decimals, groups };
 }
-function valueFor(text, data, decimal, group) {
-  const result2 = scan(text, data, {}, separators(decimal, group));
+function valueFor(text, data, decimal, group, compactIn) {
+  const result2 = scan(text, data, { compactIn }, separators(decimal, group));
   return result2.ok ? toNumber(result2) : NaN;
 }
 function compatible(data, decimal, group) {
@@ -653,7 +703,7 @@ function detect(input, candidates = DEFAULT_CANDIDATES) {
     i
   })).filter((r) => r.score > 0).sort((a, b) => b.native - a.native || b.score - a.score || a.i - b.i).map((r) => r.locale);
   const finish = (decimal, group2, confidence, reason) => {
-    const value = valueFor(text, first, decimal, group2);
+    const value = valueFor(text, first, decimal, group2, datas);
     if (Number.isNaN(value)) {
       return result(NaN, decimal, group2, false, 0, "Separators are not positioned like any number format", [], []);
     }
@@ -711,8 +761,8 @@ function detect(input, candidates = DEFAULT_CANDIDATES) {
         intDigits > 3 ? `"${c}" follows more than 3 digits, so it cannot separate thousands` : `"${c}" follows a zero, so it is the decimal separator`
       );
     }
-    const asDecimal = valueFor(text, first, c, null);
-    const asGroup = valueFor(text, first, NATIVE[c][0], c);
+    const asDecimal = valueFor(text, first, c, null, datas);
+    const asGroup = valueFor(text, first, NATIVE[c][0], c, datas);
     const groupFirst = first.decimal !== c;
     const best = groupFirst ? asGroup : asDecimal;
     const decimal = groupFirst ? NATIVE[c][0] : c;
@@ -806,7 +856,7 @@ function parseColumn(values, candidates = DEFAULT_CANDIDATES) {
   datas.forEach((data2, i) => {
     if (!data2.loose.decimals.includes(decimal)) return;
     let read = 0;
-    for (const cell of cells) if (cell.trim() !== "" && !Number.isNaN(parseWith(cell, data2))) read++;
+    for (const cell of cells) if (cell.trim() !== "" && !Number.isNaN(parseWith(cell, data2, { compactIn: datas }))) read++;
     const score = read * 4 + (data2.decimal === decimal ? 2 : 0) + (data2.group === group ? 1 : 0);
     if (score > pickScore) {
       pick = i;
@@ -815,7 +865,7 @@ function parseColumn(values, candidates = DEFAULT_CANDIDATES) {
   });
   const data = pick >= 0 ? datas[pick] : first;
   const locale = pick >= 0 ? candidates[pick] : candidates[0] ?? data.info.locale;
-  const out = cells.map((cell) => cell.trim() === "" ? NaN : parseWith(cell, data));
+  const out = cells.map((cell) => cell.trim() === "" ? NaN : parseWith(cell, data, { compactIn: datas }));
   const invalid = out.flatMap((v, i) => Number.isNaN(v) && cells[i].trim() !== "" ? [i] : []);
   if (invalid.length > 0) {
     confidence = round(confidence * (1 - invalid.length / cells.filter((c) => c.trim() !== "").length));

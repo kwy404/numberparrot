@@ -1,0 +1,1106 @@
+<!doctype html>
+<html lang="es">
+<head><script>(function(){var r=document.documentElement,q=matchMedia('(prefers-color-scheme: light)');r.classList.add('np-js');function t(){var a=r.getAttribute('data-theme');if(a==='light'||a==='dark')return a;return q.matches?'light':'dark'}function p(){var c='only '+t(),m=document.querySelectorAll('meta[name=color-scheme]'),i;if(r.style.colorScheme!==c)r.style.colorScheme=c;if(!m.length&&document.head){var n=document.createElement('meta');n.name='color-scheme';document.head.appendChild(n);m=[n]}for(i=0;i<m.length;i++)if(m[i].content!==c)m[i].content=c}try{var s=localStorage.getItem('voodoo:theme');if(s&&s.charAt(0)==='"')s=JSON.parse(s);if(s==='light'||s==='dark')r.setAttribute('data-theme',s)}catch(e){}p();new MutationObserver(p).observe(r,{attributes:true,attributeFilter:['data-theme','style']});if(q.addEventListener)q.addEventListener('change',p);document.addEventListener('DOMContentLoaded',p)})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<style>:root{color-scheme:only light!important}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:only dark!important}}:root[data-theme="light"],:root.light{color-scheme:only light!important}:root[data-theme="dark"],:root.dark{color-scheme:only dark!important}</style>
+
+<script src="../seasons.js"></script>
+<title>Interpreta números localizados en JavaScript | numberparrot</title>
+<meta name="description" content="Una pequeña biblioteca de JavaScript que lee números y precios escritos en cualquier configuración regional, como 1.234,56 o 1.5K, con los datos de Intl del entorno de ejecución.">
+<link rel="canonical" href="https://kwy404.github.io/numberparrot/es/">
+<link rel="alternate" hreflang="en" href="https://kwy404.github.io/numberparrot/">
+<link rel="alternate" hreflang="pt-BR" href="https://kwy404.github.io/numberparrot/pt/">
+<link rel="alternate" hreflang="es" href="https://kwy404.github.io/numberparrot/es/">
+<link rel="alternate" hreflang="ja" href="https://kwy404.github.io/numberparrot/ja/">
+<link rel="alternate" hreflang="x-default" href="https://kwy404.github.io/numberparrot/">
+<meta name="author" content="Alexandre Kohler">
+<meta name="theme-color" content="#e6e7e1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0d10" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="numberparrot">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="Interpreta números localizados en JavaScript | numberparrot">
+<meta property="og:description" content="Una pequeña biblioteca de JavaScript que lee números y precios escritos en cualquier configuración regional, como 1.234,56 o 1.5K, con los datos de Intl del entorno de ejecución.">
+<meta property="og:url" content="https://kwy404.github.io/numberparrot/es/">
+<meta property="og:image" content="https://kwy404.github.io/numberparrot/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pico el loro en una cabina de interpretación con auriculares y la luz de aire encendida, leyendo 1.234,56 como 1234.56">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Interpreta números localizados en JavaScript | numberparrot">
+<meta name="twitter:description" content="Una pequeña biblioteca de JavaScript que lee números y precios escritos en cualquier configuración regional, como 1.234,56 o 1.5K, con los datos de Intl del entorno de ejecución.">
+<meta name="twitter:image" content="https://kwy404.github.io/numberparrot/og.png">
+<meta name="twitter:image:alt" content="Pico el loro en una cabina de interpretación con auriculares y la luz de aire encendida, leyendo 1.234,56 como 1234.56">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preload" href="../fonts/anybody-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/be-vietnam-pro-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/monsooncss@0.2.1/dist/monsoon.min.css">
+<link rel="stylesheet" href="../site.css">
+<script src="https://cdn.jsdelivr.net/npm/voodoojs@1.1.1/dist/voodoo.full.min.js" data-manual defer></script>
+<script type="module" src="../site.js"></script>
+<script type="application/json" id="np-i18n">{"lang":"es","base":"../","index":"search-index.js","common":{"copy":"Copiar","copied":"Copiado"},"js":{"regions":{"americas":"América","europe":"Europa","mea":"Oriente Medio y África","south-asia":"Asia meridional","asia-pacific":"Asia oriental y Pacífico"},"cities":{"en-US":"Nueva York","en-CA":"Toronto","fr-CA":"Montreal","es-MX":"Ciudad de México","pt-BR":"São Paulo","es-AR":"Buenos Aires","es-CO":"Bogotá","es-CL":"Santiago","en-GB":"Londres","de-DE":"Berlín","fr-FR":"París","es-ES":"Madrid","it-IT":"Roma","nl-NL":"Ámsterdam","pt-PT":"Lisboa","de-CH":"Zúrich","sv-SE":"Estocolmo","pl-PL":"Varsovia","cs-CZ":"Praga","uk-UA":"Kiev","ru-RU":"Moscú","tr-TR":"Estambul","ar-EG":"El Cairo","ar-SA":"Riad","fa-IR":"Teherán","he-IL":"Tel Aviv","sw-KE":"Nairobi","en-ZA":"Johannesburgo","en-IN":"Bombay","hi-IN":"Delhi","bn-BD":"Daca","ur-PK":"Karachi","ja-JP":"Tokio","zh-CN":"Shanghái","ko-KR":"Seúl","th-TH":"Bangkok","vi-VN":"Hanói","id-ID":"Yakarta","en-AU":"Sídney"},"modes":{"number":{"a":"parseFloat","b":"numberparrot","hint":"Escribe un número en cualquier formato. Cada escritorio lo escribe a su manera y luego lo lee de vuelta."},"currency":{"a":"parseFloat","b":"parseCurrency","hint":"Cada escritorio imprime el monto en su propia moneda y luego lee el precio de vuelta."},"detect":{"a":"Escrito de vuelta","b":"Lectura","hint":"Escribe una cadena tal como la encontraste. Cada escritorio la lee como lo haría su configuración regional."}},"board":{"noteEmpty":"Escribe un número para llenar el pleno.","noteReadFirst":"Lee \"{t}\" primero como {v}.","noteNotNumber":"\"{t}\" no es un número en ninguna configuración regional del pleno.","notHere":"no es un número aquí","rejected":"Rechazado","best":"Mejor opción","other":"Otra lectura","verdictNone":"No es un número","verdictAmbiguous":"Ambiguo","verdictClear":"Claro","sumNone":"Ninguna configuración regional del pleno lo lee como número.","sumAmbiguous":"Ambiguo: {right} configuraciones regionales leen {v}, {wrong} leen otra cosa.","sumClear":"{right} de {total} configuraciones regionales leen {v}.","sumWrong":"parseFloat se equivoca en {wrong} de {total} configuraciones regionales. {fn} lee {rest} de vuelta.","everyOne":"todas","localeOne":"{n} configuración regional","localeMany":"{n} configuraciones regionales"},"paste":{"emptyHeadline":"Pega números aquí: un valor, una columna o una fila copiada de una hoja de cálculo.","emptyReason":"Pico los lee todos con un mismo formato y muestra lo que habría hecho parseFloat.","noneHeadline":"Nada de esto es un número en ningún formato que Pico conozca.","ambiguousHeadline":"Podría ser de las dos maneras. Se lee a la manera de {locale}, con \"{decimal}\" como separador decimal.","clearHeadline":"Se lee como {locale}, con \"{decimal}\" como separador decimal.","alsoMeans":"\"{cell}\" también puede significar {other}. Pega el resto de la columna y las demás celdas lo resolverán.","bubbleEmpty":"¡Pega nomás!","bubbleWrong":"parseFloat falló en {n}","bubbleAll":"¡Todo leído!","readOf":"{read} de {count} leídos","more":"y {n} más"},"card":{"typeNumber":"Escribe un número","name":{"space":"espacio","nbsp":"espacio de no separación","nnbsp":"espacio fino de no separación","apostrophe":"apóstrofo","minus":"signo menos U+2212","hyphen":"guion menos"}},"record":{"verbatim":"Literal","misheard":"Mal oído","lost":"Perdido"},"reasons":{"noDigits":"No se encontraron dígitos","cannotAppear":"\"{s}\" no puede aparecer dentro de un número","badPositions":"Los separadores no están colocados como en ningún formato numérico","wholeNumber":"Sin separadores: un número entero","arabic":"Los separadores decimal y de grupo árabes no son ambiguos","both":"Aparecen \".\" y \",\"; el último, \"{d}\", es el separador decimal","mixedGroups":"Separadores de grupo mezclados","groupsDigits":"\"{g}\" agrupa dígitos, así que \"{d}\" es el separador decimal","repeats":"\"{c}\" se repite, así que separa grupos de dígitos","followedOne":"\"{c}\" va seguido de 1 dígito, así que es el separador decimal","followedMany":"\"{c}\" va seguido de {n} dígitos, así que es el separador decimal","tooLong":"\"{c}\" sigue a más de 3 dígitos, así que no puede separar millares","afterZero":"\"{c}\" sigue a un cero, así que es el separador decimal","threeThousands":"\"{c}\" seguido de exactamente 3 dígitos puede ser separador de millares o decimal; {l} lo lee como millares","threeDecimal":"\"{c}\" seguido de exactamente 3 dígitos puede ser separador de millares o decimal; {l} lo lee como decimal","wholeGroups":"\"{g}\" separa grupos de dígitos en un número entero","noCell":"Ninguna celda es un número","noSettle":"Ninguna celda define el formato; {l} lee \"{d}\" como separador decimal","wholeOnly":"Solo números enteros: todos los formatos los leen igual","cellVotes":"{n} de {t} celdas usan \"{d}\" como separador decimal, por ejemplo {cell}","rowShows":"{cell} (fila {row}) muestra que \"{d}\" es el separador decimal"},"errors":{"empty":"Entrada vacía","twoPercent":"Más de un signo de porcentaje","unexpectedText":"Texto inesperado \"{token}\"","unexpectedChar":"Carácter inesperado \"{token}\"","groupAfterDecimal":"Separador de grupo después del separador decimal","wrongPlaces":"Los separadores de grupo están en lugares incorrectos","decimalNoDigits":"Separador decimal sin dígitos a ambos lados","twoSeparators":"Dos separadores seguidos","notSeparator":"\"{token}\" no es un separador de esta configuración regional","twoSigns":"Más de un signo","parenSign":"Paréntesis combinados con un signo","unbalanced":"Paréntesis sin cerrar","mixedGroups":"Separadores de grupo distintos mezclados","multipleDecimals":"Más de un separador decimal","noDigits":"No se encontraron dígitos","notFinite":"El número no es finito","tooLarge":"El número es demasiado grande"},"ui":{"pageOf":"Página","copied":"Copiado","copy":"Copiar","typeToSearch":"Escribe para buscar"}},"season":{"mode":"Modo {name}","newyear":"Año Nuevo","carnival":"Carnaval","easter":"Pascua","valentine":"San Valentín","junina":"Fiesta de San Juan","halloween":"Halloween","christmas":"Navidad"},"search":{"empty":"Sin resultados. Prueba parse, currency, árabe o pt-BR."}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","name":"numberparrot","description":"Una pequeña biblioteca de JavaScript que lee números y precios escritos en cualquier configuración regional, como 1.234,56 o 1.5K, con los datos de Intl del entorno de ejecución.","url":"https://kwy404.github.io/numberparrot/es/","codeRepository":"https://github.com/kwy404/numberparrot","programmingLanguage":["TypeScript","JavaScript"],"runtimePlatform":["Node.js","Deno","Bun","Web browsers"],"license":"https://opensource.org/licenses/MIT","author":{"@type":"Person","name":"Alexandre Kohler","url":"https://github.com/kwy404","sameAs":["https://github.com/kwy404","https://www.linkedin.com/in/alexandre-silva-173687256/"]},"version":"1.2.0","image":"https://kwy404.github.io/numberparrot/og.png","inLanguage":"es"},{"@type":"WebSite","name":"numberparrot","url":"https://kwy404.github.io/numberparrot/es/","inLanguage":"es","author":{"@type":"Person","name":"Alexandre Kohler","url":"https://github.com/kwy404","sameAs":["https://github.com/kwy404","https://www.linkedin.com/in/alexandre-silva-173687256/"]}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"¿Por qué no cambiar la coma por un punto?","acceptedAnswer":{"@type":"Answer","text":"Porque el significado de . y , depende de quién escribió el número. Cambiarlos arregla \"1,5\" y rompe \"1.234,56\" y \"1,234\". parse(text, locale) lee en cambio los separadores de esa configuración regional desde Intl.NumberFormat."}},{"@type":"Question","name":"¿Qué hace parseFloat con 1.234,56?","acceptedAnswer":{"@type":"Answer","text":"Lee caracteres mientras parezcan un número en inglés y se detiene en el primero que no lo parece, así que parseFloat(\"1.234,56\") es 1.234. Un número incorrecto pasa todas las comprobaciones de isNaN, lo que lo hace peor que un error."}},{"@type":"Question","name":"¿Cómo obtengo la moneda de un precio?","acceptedAnswer":{"@type":"Answer","text":"parseCurrency(\"R$ 1.234,56\", \"pt-BR\") devuelve el monto 1234.56 y el código \"BRL\". Agrega toMinorUnits: true para obtener centavos enteros exactos."}},{"@type":"Question","name":"¿Y si no conozco la configuración regional?","acceptedAnswer":{"@type":"Answer","text":"Pégalo en el micrófono de la sala, al inicio de esta página. Para un valor, detect(text) deduce el separador decimal e indica cuando no puede estar seguro. Para una columna, parseColumn(values) deja que las celdas claras decidan por las ambiguas."}},{"@type":"Question","name":"¿Lee 1.5K o 2,5 Mio.?","acceptedAnswer":{"@type":"Answer","text":"Sí. parse(\"1.5K\", \"en-US\") es 1500 y parse(\"2,5 Mio.\", \"de-DE\") es 2500000. Las palabras compactas de cada configuración regional vienen de Intl.NumberFormat, así que no hay ninguna lista que mantener."}},{"@type":"Question","name":"¿Dónde funciona?","acceptedAnswer":{"@type":"Answer","text":"Node.js 18 y posteriores, Deno, Bun y navegadores modernos. No tiene dependencias, incluye ESM, CommonJS y tipos de TypeScript, y pesa cerca de 7 kB comprimido."}}]}]}</script>
+</head>
+<body class="">
+<svg class="np-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="i-mic" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/><path d="M12 18v4"/></g></symbol>
+<symbol id="i-headset" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="13" width="4" height="7" rx="1.5"/><rect x="17" y="13" width="4" height="7" rx="1.5"/><path d="M19 20c0 1.7-1.3 2-3 2h-2.5"/></g></symbol>
+<symbol id="i-headphones" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16v-4a9 9 0 0 1 18 0v4"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/></g></symbol>
+<symbol id="i-radio" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M7 7l11-4.5"/><circle cx="8.5" cy="14" r="3"/><path d="M15.5 11.5h2.5"/><path d="M15.5 16.5h2.5"/></g></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></g></symbol>
+<symbol id="i-coins" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.5" cy="15.5" r="6.5"/><circle cx="8.5" cy="15.5" r="2.5"/><path d="M9.7 5.57A6.5 6.5 0 0 1 22 8.5A6.5 6.5 0 0 1 18.43 14.3"/></g></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></g></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></g></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M16 16l4 4"/><path d="M7.62 10.09A3.5 3.5 0 0 1 10.09 7.62"/></g></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle class="gf-secondary" cx="12" cy="12" r="4" fill="currentColor" stroke="none" opacity="0.3"/><circle cx="12" cy="12" r="4"/><path d="M12 4.5L12 2"/><path d="M19.5 12L22 12"/><path d="M12 19.5L12 22"/><path d="M4.5 12L2 12"/><path d="M17.66 6.34L18.72 5.28"/><path d="M17.66 17.66L18.72 18.72"/><path d="M6.34 17.66L5.28 18.72"/><path d="M6.34 6.34L5.28 5.28"/></g></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path class="gf-secondary" d="M11.44 3.5A9 9 0 1 0 20.46 13.34A7 7 0 0 1 11.44 3.5Z" fill="currentColor" stroke="none" opacity="0.3"/><path d="M11.44 3.5A9 9 0 1 0 20.46 13.34A7 7 0 0 1 11.44 3.5Z"/><path d="M17 4.5Q17.3 6.7 19.5 7Q17.3 7.3 17 9.5Q16.7 7.3 14.5 7Q16.7 6.7 17 4.5Z"/></g></symbol>
+<symbol id="i-system" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4"/><path d="M8 21h8"/></g></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></g></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></g></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7c-2-2-5-3-9-3v14c4 0 7 1 9 3 2-2 5-3 9-3V4c-4 0-7 1-9 3Z"/><path d="M12 7v14"/><path d="M6.25 9.5c.9 0 1.7 .1 2.5 .4"/><path d="M17.75 9.5c-.9 0-1.7 .1-2.5 .4"/><path d="M6.25 13.5c.9 0 1.7 .1 2.5 .4"/><path d="M17.75 13.5c-.9 0-1.7 .1-2.5 .4"/></g></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16"/><path d="M14 6l6 6-6 6"/></g></symbol>
+<symbol id="i-github" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 21.5v-3c0-1.2 .3-2 .9-2.6A6.3 6.3 0 0 1 5 10a5.9 5.9 0 0 1 1.3-3.6V2.6l3.2 1.9a10.5 10.5 0 0 1 5 0l3.2-1.9v3.8A5.9 5.9 0 0 1 19 10a6.3 6.3 0 0 1-5.4 5.9c.6 .6 .9 1.4 .9 2.6v3"/><path d="M9.5 19.4c-2.7 .7-4.2-.3-5.2-1.6-.6-.8-1.2-1.2-2-1.3"/></g></symbol>
+<symbol id="i-linkedin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect class="gf-secondary" x="2" y="2" width="20" height="20" rx="3" fill="currentColor" stroke="none" opacity="0.3"/><rect x="2" y="2" width="20" height="20" rx="3"/><path d="M7 7h.01M7 10.5V17"/><path d="M11.5 10.5V17m0-3.75a2.75 2.75 0 0 1 5.5 0V17"/></g></symbol>
+<symbol id="i-package" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path class="gf-secondary" d="M12 2l9 5-9 5-9-5Z" fill="currentColor" stroke="none" opacity="0.3"/><path d="M12 2l9 5v10l-9 5-9-5V7Z"/><path d="M3 7l9 5 9-5"/><path d="M12 12v10"/><path d="M7.5 4.5l9 5"/></g></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></g></symbol>
+<symbol id="i-hash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16"/><path d="M4 15h16"/><path d="M10 3L8 21"/><path d="M16 3l-2 18"/></g></symbol>
+<symbol id="i-percent" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5L5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></g></symbol>
+<symbol id="i-quote" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 11H5.5A1.5 1.5 0 0 1 4 9.5v-3A1.5 1.5 0 0 1 5.5 5h3A1.5 1.5 0 0 1 10 6.5V12c0 3.5-1.7 5.7-5 7"/><path d="M20 11h-4.5A1.5 1.5 0 0 1 14 9.5v-3A1.5 1.5 0 0 1 15.5 5h3A1.5 1.5 0 0 1 20 6.5V12c0 3.5-1.7 5.7-5 7"/></g></symbol>
+<symbol id="i-type" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7V4h14v3"/><path d="M12 4v16"/><path d="M9 20h6"/></g></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M8 9h3"/><path d="M8 13h8"/><path d="M8 17h6"/></g></symbol>
+<symbol id="i-files" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V10Z"/><path d="M8 6V4a2 2 0 0 1 2-2h6l5 5v9a2 2 0 0 1-2 2h-3"/></g></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path class="gf-secondary" d="M2 6a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z" fill="currentColor" stroke="none" opacity="0.3"/><path d="M2 6a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z"/><path d="M2 11h20"/></g></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h.01"/><path d="M8 6h12"/><path d="M4 12h.01"/><path d="M8 12h12"/><path d="M4 18h.01"/><path d="M8 18h12"/></g></symbol>
+<symbol id="i-table" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 9v12"/><path d="M15 9v12"/></g></symbol>
+<symbol id="i-receipt" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h14v20l-2.5-1.5L14 22l-2-1.5-2 1.5-2.5-1.5L5 22Z"/><path d="M9 7h6"/><path d="M9 11h6"/><path d="M9 15h3"/></g></symbol>
+<symbol id="i-printer" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><path d="M6 17H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/></g></symbol>
+<symbol id="i-signal" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20v-3"/><path d="M9 20v-7"/><path d="M14 20V9"/><path d="M19 20V4"/></g></symbol>
+<symbol id="i-megaphone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10v4a1 1 0 0 0 1 1h3l11 5V4L7 9H4a1 1 0 0 0-1 1Z"/><path d="M7 15v4.5a1.5 1.5 0 0 0 3 0v-3.2"/></g></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9 8.5a3 3 0 1 1 4.5 2.6c-.9 .52-1.5 1.04-1.5 1.9"/><path d="M12 17h.01"/></g></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></g></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></g></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></g></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"/></g></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></g></symbol>
+<symbol id="i-external" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/><path d="M11 13l9-9"/><path d="M14 4h6v6"/></g></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></g></symbol>
+<symbol id="i-history" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5.11 17.79A9 9 0 1 0 3.84 8.2"/><path d="M8.33 7.8L3.84 8.2L3.45 3.71"/><path d="M12 7.5V12l3 2"/></g></symbol>
+<symbol id="i-tag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path class="gf-secondary" d="M6.56 5.59L13.1 5.31A1.5 1.5 0 0 1 14.23 5.75L20.49 12A2 2 0 0 1 20.49 14.83L14.83 20.49A2 2 0 0 1 12 20.49L5.75 14.23A1.5 1.5 0 0 1 5.31 13.1L5.59 6.56A1 1 0 0 1 6.56 5.59Z" fill="currentColor" stroke="none" opacity="0.3"/><path d="M6.56 5.59L13.1 5.31A1.5 1.5 0 0 1 14.23 5.75L20.49 12A2 2 0 0 1 20.49 14.83L14.83 20.49A2 2 0 0 1 12 20.49L5.75 14.23A1.5 1.5 0 0 1 5.31 13.1L5.59 6.56A1 1 0 0 1 6.56 5.59Z"/><path d="M8.53 9.53a1 1 0 1 0 2 0a1 1 0 1 0-2 0Zm1 0h.01"/></g></symbol>
+<symbol id="i-calc" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><rect x="7.5" y="6" width="9" height="4" rx="1"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/></g></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4c2.33-1.3 4.67-1.3 7 0s4.67 1.3 7 0v10c-2.33 1.3-4.67 1.3-7 0s-4.67-1.3-7 0Z"/><path d="M5 4v18"/></g></symbol>
+<symbol id="i-sparkles" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5Q10.96 12.04 18 13Q10.96 13.96 10 21Q9.04 13.96 2 13Q9.04 12.04 10 5Z"/><path d="M19 2Q19.36 4.64 22 5Q19.36 5.36 19 8Q18.64 5.36 16 5Q18.64 4.64 19 2Z"/></g></symbol>
+<symbol id="i-zap" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 2L4 14h7l-1.5 8L20 10h-7Z"/></g></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 3v6.5c0 4.8-3.3 8.6-8 10.5-4.7-1.9-8-5.7-8-10.5V5Z"/><path d="M8.5 12l2.5 2.5 5-5"/></g></symbol>
+<symbol id="i-terminal" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 9l3 3-3 3"/><path d="M12 15h6"/></g></symbol>
+<symbol id="i-code" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6l-6 6 6 6"/><path d="M16 6l6 6-6 6"/></g></symbol>
+<symbol id="i-braces" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H7a2 2 0 0 0-2 2v4a3 3 0 0 1-3 3 3 3 0 0 1 3 3v4a2 2 0 0 0 2 2h1"/><path d="M16 3h1a2 2 0 0 1 2 2v4a3 3 0 0 0 3 3 3 3 0 0 0-3 3v4a2 2 0 0 1-2 2h-1"/></g></symbol>
+<symbol id="i-scan" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></g></symbol>
+<symbol id="i-volume" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10a1 1 0 0 1 1-1h3l5-4.5v15L7 15H4a1 1 0 0 1-1-1Z"/><path d="M15.18 8.82A4.5 4.5 0 0 1 15.18 15.18"/><path d="M18.01 5.99A8.5 8.5 0 0 1 18.01 18.01"/></g></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4c2.33-1.3 4.67-1.3 7 0s4.67 1.3 7 0v10c-2.33 1.3-4.67 1.3-7 0s-4.67-1.3-7 0Z"/><path d="M5 4v18"/></g></symbol>
+<symbol id="i-paste" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M8 12h8"/><path d="M8 16h5"/></g></symbol>
+</defs></svg>
+<a class="np-skip" href="#main">Saltar al contenido</a>
+<header class="np-top">
+  <div class="np-wrap np-top-row">
+    <a class="np-brand" href="./" aria-label="Inicio de numberparrot"><span class="np-brand-lamp" aria-hidden="true"></span><span class="np-word">number<b>parrot</b></span></a>
+    <a class="np-ver" href="https://github.com/kwy404/numberparrot/blob/main/CHANGELOG.md" aria-label="Versión 1.2.0, lee el historial de cambios">v1.2.0</a>
+    <nav class="np-nav" aria-label="Principal"><a class="np-navlink" href="./#floor"><i aria-hidden="true">1</i><span>Sala</span></a><a class="np-navlink" href="./#hall"><i aria-hidden="true">2</i><span>Pleno</span></a><a class="np-navlink" href="./#record"><i aria-hidden="true">3</i><span>Acta</span></a><a class="np-navlink" href="./#cases"><i aria-hidden="true">4</i><span>Casos</span></a><a class="np-navlink" href="api.html"><i aria-hidden="true">5</i><span>API</span></a><a class="np-navlink" href="./#documents"><i aria-hidden="true">6</i><span>Docs</span></a><a class="np-navlink" href="./#qa"><i aria-hidden="true">7</i><span>FAQ</span></a></nav>
+    <div class="np-top-end">
+      <button type="button" class="np-searchbtn" @click="openSearch()" aria-haspopup="dialog" aria-label="Buscar en la documentación"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg><span class="np-searchbtn-label">Buscar</span><kbd aria-hidden="true">Ctrl K</kbd></button>
+      <div class="np-lang" v-component="np-menu">
+    <button type="button" class="np-iconbtn np-lang-btn" aria-haspopup="true" :aria-expanded="open ? 'true' : 'false'" aria-expanded="false" aria-controls="np-lang-list" aria-label="Idioma: Español" @click="toggle()" @keydown="btnKeys($event)"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-globe"></use></svg><span class="np-lang-code">ES</span><svg class="np-ic np-ic-xs" aria-hidden="true" focusable="false"><use href="#i-down"></use></svg></button>
+    <ul id="np-lang-list" class="np-menu" role="menu" aria-label="Idioma" v-cloak v-show="open" style="display:none" @keydown="listKeys($event)"><li role="none"><a role="menuitem" href="../" hreflang="en" lang="en" data-lang="en"><span class="np-ic-xs" aria-hidden="true"></span>English</a></li><li role="none"><a role="menuitem" href="../pt/" hreflang="pt-BR" lang="pt-BR" data-lang="pt"><span class="np-ic-xs" aria-hidden="true"></span>Português (Brasil)</a></li><li role="none"><a role="menuitem" href="../es/" hreflang="es" lang="es" data-lang="es" aria-current="true"><svg class="np-ic np-ic-xs" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Español</a></li><li role="none"><a role="menuitem" href="../ja/" hreflang="ja" lang="ja" data-lang="ja"><span class="np-ic-xs" aria-hidden="true"></span>日本語</a></li></ul>
+  </div>
+      <a class="np-iconbtn np-hide-sm" href="https://github.com/kwy404/numberparrot" aria-label="numberparrot en GitHub"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-github"></use></svg></a>
+      <button type="button" class="np-iconbtn np-theme" v-theme-toggle aria-label="Cambiar entre tema claro y oscuro" title="Tema claro u oscuro"><span class="np-ti np-ti-system"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-system"></use></svg></span><span class="np-ti np-ti-light"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-sun"></use></svg></span><span class="np-ti np-ti-dark"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-moon"></use></svg></span></button>
+      <button type="button" class="np-iconbtn np-menu-btn" aria-controls="np-mobile" aria-expanded="false" :aria-expanded="menu ? 'true' : 'false'" @click="menu = !menu" aria-label="Menú"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-menu"></use></svg></button>
+    </div>
+  </div>
+  <nav id="np-mobile" class="np-mobile" aria-label="Móvil" style="display:none" v-show="menu" @click="menu = false">
+    <div class="np-wrap"><a class="np-navlink" href="./#floor"><i aria-hidden="true">1</i><span>Sala</span></a><a class="np-navlink" href="./#hall"><i aria-hidden="true">2</i><span>Pleno</span></a><a class="np-navlink" href="./#record"><i aria-hidden="true">3</i><span>Acta</span></a><a class="np-navlink" href="./#cases"><i aria-hidden="true">4</i><span>Casos</span></a><a class="np-navlink" href="api.html"><i aria-hidden="true">5</i><span>API</span></a><a class="np-navlink" href="./#documents"><i aria-hidden="true">6</i><span>Docs</span></a><a class="np-navlink" href="./#qa"><i aria-hidden="true">7</i><span>FAQ</span></a><a class="np-navlink np-navlink-plain" href="https://github.com/kwy404/numberparrot"><span>GitHub</span></a><a class="np-navlink np-navlink-plain" href="https://www.npmjs.com/package/numberparrot"><span>npm</span></a></div>
+  </nav>
+</header>
+<main id="main">
+<section id="floor" class="np-hero" aria-labelledby="np-title">
+  <div class="np-wrap np-hero-grid">
+    <div class="np-hero-copy">
+      <p class="np-plate"><span class="np-chan">CAN 1</span><span>Interpretación simultánea para números</span></p>
+      <h1 id="np-title">Lee números escritos en cualquier configuración regional</h1>
+      <p class="np-lede"><code>parseFloat("1.234,56")</code> devuelve <code class="np-bad">1.234</code>. numberparrot devuelve <code class="np-good">1234.56</code>. Habla al micrófono de la sala, aquí abajo: pega un precio, una exportación del banco o una columna de una hoja de cálculo y Pico interpreta cada valor.</p>
+      <div class="np-cta">
+        <button type="button" class="np-install" @click="copyText('npm i numberparrot', 'hero')" aria-label="Copiar el comando de instalación: npm i numberparrot"><span class="np-prompt" aria-hidden="true">$</span><span>npm i numberparrot</span><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-copy"></use></svg><span class="np-install-state" v-text="copied === 'hero' ? 'Copiado' : 'Copiar'">Copiar</span></button>
+        <a class="np-btn np-btn-primary" href="api.html"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg>Referencia de la API</a>
+        <a class="np-btn" href="https://github.com/kwy404/numberparrot"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-github"></use></svg>GitHub</a>
+      </div>
+      <ul class="np-facts" aria-label="De un vistazo">
+        <li><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Cero dependencias</li><li><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Cerca de 7 kB comprimido</li><li><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Todas las configuraciones regionales que conoce tu entorno</li>
+      </ul>
+    </div>
+    <div class="np-booth" data-booth role="img" aria-label="Pico el loro en una cabina de interpretación, con auriculares y la luz de aire encendida">
+      <svg class="np-booth-back" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <rect width="640" height="440" fill="var(--c-wall)"/>
+  <rect x="0" y="0" width="9" height="440" fill="var(--c-slat)"/><rect x="9" y="0" width="5" height="440" fill="var(--c-slat2)"/><rect x="14" y="0" width="9" height="440" fill="var(--c-slat)"/><rect x="23" y="0" width="5" height="440" fill="var(--c-slat2)"/><rect x="28" y="0" width="9" height="440" fill="var(--c-slat)"/><rect x="37" y="0" width="5" height="440" fill="var(--c-slat2)"/><rect x="42" y="0" width="9" height="440" fill="var(--c-slat)"/><rect x="51" y="0" width="5" height="440" fill="var(--c-slat2)"/><rect x="56" y="0" width="9" height="440" fill="var(--c-slat)"/><rect x="65" y="0" width="5" height="440" fill="var(--c-slat2)"/><rect x="70" y="0" width="9" height="440" fill="var(--c-slat)"/><rect x="79" y="0" width="5" height="440" fill="var(--c-slat2)"/><rect x="84" y="0" width="9" height="440" fill="var(--c-slat)"/><rect x="93" y="0" width="5" height="440" fill="var(--c-slat2)"/><rect x="98" y="0" width="9" height="440" fill="var(--c-slat)"/><rect x="107" y="0" width="5" height="440" fill="var(--c-slat2)"/><rect x="112" y="0" width="9" height="440" fill="var(--c-slat)"/><rect x="121" y="0" width="5" height="440" fill="var(--c-slat2)"/><rect x="126" y="0" width="9" height="440" fill="var(--c-slat)"/><rect x="135" y="0" width="5" height="440" fill="var(--c-slat2)"/><rect x="140" y="0" width="9" height="440" fill="var(--c-slat)"/><rect x="149" y="0" width="5" height="440" fill="var(--c-slat2)"/><rect x="154" y="0" width="9" height="440" fill="var(--c-slat)"/><rect x="163" y="0" width="5" height="440" fill="var(--c-slat2)"/><rect x="168" y="0" width="9" height="440" fill="var(--c-slat)"/><rect x="177" y="0" width="5" height="440" fill="var(--c-slat2)"/><rect x="182" y="0" width="9" height="440" fill="var(--c-slat)"/><rect x="191" y="0" width="5" height="440" fill="var(--c-slat2)"/><rect x="196" y="0" width="9" height="440" fill="var(--c-slat)"/><rect x="205" y="0" width="5" height="440" fill="var(--c-slat2)"/><rect x="210" y="0" width="9" height="440" fill="var(--c-slat)"/><rect x="219" y="0" width="5" height="440" fill="var(--c-slat2)"/><rect x="224" y="0" width="9" height="440" fill="var(--c-slat)"/><rect x="233" y="0" width="5" height="440" fill="var(--c-slat2)"/><rect x="238" y="0" width="9" height="440" fill="var(--c-slat)"/><rect x="247" y="0" width="5" height="440" fill="var(--c-slat2)"/><rect x="252" y="0" width="9" height="440" fill="var(--c-slat)"/><rect x="261" y="0" width="5" height="440" fill="var(--c-slat2)"/><rect x="266" y="0" width="9" height="440" fill="var(--c-slat)"/><rect x="275" y="0" width="5" height="440" fill="var(--c-slat2)"/><rect x="280" y="0" width="9" height="440" fill="var(--c-slat)"/><rect x="289" y="0" width="5" height="440" fill="var(--c-slat2)"/><rect x="294" y="0" width="9" height="440" fill="var(--c-slat)"/><rect x="303" y="0" width="5" height="440" fill="var(--c-slat2)"/><rect x="308" y="0" width="9" height="440" fill="var(--c-slat)"/><rect x="317" y="0" width="5" height="440" fill="var(--c-slat2)"/><rect x="322" y="0" width="9" height="440" fill="var(--c-slat)"/><rect x="331" y="0" width="5" height="440" fill="var(--c-slat2)"/><rect x="336" y="0" width="9" height="440" fill="var(--c-slat)"/><rect x="345" y="0" width="5" height="440" fill="var(--c-slat2)"/><rect x="350" y="0" width="9" height="440" fill="var(--c-slat)"/><rect x="359" y="0" width="5" height="440" fill="var(--c-slat2)"/><rect x="364" y="0" width="9" height="440" fill="var(--c-slat)"/><rect x="373" y="0" width="5" height="440" fill="var(--c-slat2)"/><rect x="378" y="0" width="9" height="440" fill="var(--c-slat)"/><rect x="387" y="0" width="5" height="440" fill="var(--c-slat2)"/><rect x="392" y="0" width="9" height="440" fill="var(--c-slat)"/><rect x="401" y="0" width="5" height="440" fill="var(--c-slat2)"/><rect x="406" y="0" width="9" height="440" fill="var(--c-slat)"/><rect x="415" y="0" width="5" height="440" fill="var(--c-slat2)"/><rect x="420" y="0" width="9" height="440" fill="var(--c-slat)"/><rect x="429" y="0" width="5" height="440" fill="var(--c-slat2)"/><rect x="434" y="0" width="9" height="440" fill="var(--c-slat)"/><rect x="443" y="0" width="5" height="440" fill="var(--c-slat2)"/><rect x="448" y="0" width="9" height="440" fill="var(--c-slat)"/><rect x="457" y="0" width="5" height="440" fill="var(--c-slat2)"/><rect x="462" y="0" width="9" height="440" fill="var(--c-slat)"/><rect x="471" y="0" width="5" height="440" fill="var(--c-slat2)"/><rect x="476" y="0" width="9" height="440" fill="var(--c-slat)"/><rect x="485" y="0" width="5" height="440" fill="var(--c-slat2)"/><rect x="490" y="0" width="9" height="440" fill="var(--c-slat)"/><rect x="499" y="0" width="5" height="440" fill="var(--c-slat2)"/><rect x="504" y="0" width="9" height="440" fill="var(--c-slat)"/><rect x="513" y="0" width="5" height="440" fill="var(--c-slat2)"/><rect x="518" y="0" width="9" height="440" fill="var(--c-slat)"/><rect x="527" y="0" width="5" height="440" fill="var(--c-slat2)"/><rect x="532" y="0" width="9" height="440" fill="var(--c-slat)"/><rect x="541" y="0" width="5" height="440" fill="var(--c-slat2)"/><rect x="546" y="0" width="9" height="440" fill="var(--c-slat)"/><rect x="555" y="0" width="5" height="440" fill="var(--c-slat2)"/><rect x="560" y="0" width="9" height="440" fill="var(--c-slat)"/><rect x="569" y="0" width="5" height="440" fill="var(--c-slat2)"/><rect x="574" y="0" width="9" height="440" fill="var(--c-slat)"/><rect x="583" y="0" width="5" height="440" fill="var(--c-slat2)"/><rect x="588" y="0" width="9" height="440" fill="var(--c-slat)"/><rect x="597" y="0" width="5" height="440" fill="var(--c-slat2)"/><rect x="602" y="0" width="9" height="440" fill="var(--c-slat)"/><rect x="611" y="0" width="5" height="440" fill="var(--c-slat2)"/><rect x="616" y="0" width="9" height="440" fill="var(--c-slat)"/><rect x="625" y="0" width="5" height="440" fill="var(--c-slat2)"/><rect x="630" y="0" width="9" height="440" fill="var(--c-slat)"/><rect x="639" y="0" width="5" height="440" fill="var(--c-slat2)"/>
+  <rect x="86" y="74" width="468" height="300" rx="14" fill="var(--c-frame)"/>
+  <rect x="100" y="88" width="440" height="272" rx="6" fill="var(--c-room)"/>
+  <path d="M100 88h440v70c-60 14-140 20-220 20S160 172 100 158z" fill="var(--c-room2)" opacity=".55"/>
+  <rect x="150" y="104" width="340" height="8" rx="4" fill="var(--c-glass2)" opacity=".5"/>
+  <g class="np-lamp" transform="translate(320 36)">
+    <rect x="-70" y="-24" width="140" height="48" rx="10" fill="var(--c-frame)"/>
+    <rect class="np-lamp-glass" x="-62" y="-17" width="124" height="34" rx="6" fill="var(--c-red)"/>
+    <text x="0" y="6" text-anchor="middle" class="np-lamp-text">EN VIVO</text>
+  </g>
+</svg>
+      <span class="np-pico" data-pico><svg class="np-pico-base" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" aria-hidden="true" focusable="false">
+  <g>
+    <path d="M150 318 L104 392 L146 384 L178 336 Z" fill="#F25C54"/>
+    <path d="M178 330 L162 398 L204 378 L206 334 Z" fill="#2FBF71"/>
+    <path d="M184 34 C172 4 206 -2 214 24 C218 40 214 58 208 74 Z" fill="#F25C54"/>
+    <path d="M214 60 C222 24 258 30 248 58 C242 72 230 80 218 86 Z" fill="#F25C54"/>
+    <path d="M178 70 C150 46 132 74 152 90 C162 98 176 100 188 98 Z" fill="#F25C54"/>
+    <ellipse cx="190" cy="248" rx="96" ry="116" fill="#2FBF71"/>
+    <circle cx="214" cy="146" r="82" fill="#2FBF71"/>
+    <ellipse cx="214" cy="270" rx="56" ry="76" fill="#FFC83D"/>
+    <path d="M118 196 C92 262 112 322 152 350 C186 316 196 262 184 214 C168 188 138 182 118 196 Z" fill="#F25C54"/>
+    <path d="M128 236 C140 264 150 290 152 322" fill="none" stroke="#FFC83D" stroke-width="9" stroke-linecap="round"/>
+    <path d="M150 220 C162 248 168 274 166 300" fill="none" stroke="#FFC83D" stroke-width="9" stroke-linecap="round"/>
+    <ellipse cx="246" cy="136" rx="44" ry="42" fill="#FFFFFF"/>
+    <g class="np-pupil"><circle cx="250" cy="130" r="17" fill="#1D2B3A"/><circle cx="256" cy="123" r="6" fill="#FFFFFF"/></g>
+    <path d="M282 112 C336 104 352 150 334 196 C324 172 306 162 284 164 Z" fill="#FFC83D"/>
+    <path d="M284 164 C304 162 320 172 326 190 C306 196 290 192 278 180 Z" fill="#1D2B3A"/>
+    <path d="M176 352 C176 368 168 376 160 380 M214 352 C214 368 222 376 230 380" fill="none" stroke="#1D2B3A" stroke-width="10" stroke-linecap="round"/>
+  </g><g class="np-headset">
+    <path d="M178 134 C146 40 270 14 266 96" fill="none" stroke="var(--c-headset)" stroke-width="13" stroke-linecap="round"/>
+    <path d="M178 134 C150 52 262 26 262 92" fill="none" stroke="var(--c-lime)" stroke-width="2.5" stroke-linecap="round" opacity=".85"/>
+    <ellipse cx="178" cy="164" rx="23" ry="31" fill="var(--c-headset)"/>
+    <ellipse cx="178" cy="164" rx="13" ry="20" fill="none" stroke="var(--c-lime)" stroke-width="3"/>
+    <path d="M170 192 C176 238 240 240 274 200" fill="none" stroke="var(--c-headset)" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="276" cy="198" r="11" fill="var(--c-headset)"/>
+    <circle class="np-mic-led" cx="276" cy="198" r="4.5" fill="var(--c-lime)"/>
+  </g></svg></span>
+      <svg class="np-booth-front" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <path d="M100 316c120-14 320-14 440 0v44H100z" fill="var(--c-desk)"/>
+  <path d="M100 316c120-14 320-14 440 0v6c-120-14-320-14-440 0z" fill="var(--c-desk2)"/>
+  <rect x="168" y="318" width="304" height="42" rx="6" fill="var(--c-screen)"/>
+  <rect x="196" y="326" width="6" height="30" rx="3" fill="var(--c-frame)"/><rect x="191" y="338" width="16" height="9" rx="2.5" fill="var(--c-panel)" stroke="var(--c-frame)" stroke-width="1.5"/><rect x="236" y="326" width="6" height="30" rx="3" fill="var(--c-frame)"/><rect x="231" y="344" width="16" height="9" rx="2.5" fill="var(--c-panel)" stroke="var(--c-frame)" stroke-width="1.5"/><rect x="276" y="326" width="6" height="30" rx="3" fill="var(--c-frame)"/><rect x="271" y="350" width="16" height="9" rx="2.5" fill="var(--c-panel)" stroke="var(--c-frame)" stroke-width="1.5"/><rect x="316" y="326" width="6" height="30" rx="3" fill="var(--c-frame)"/><rect x="311" y="341" width="16" height="9" rx="2.5" fill="var(--c-panel)" stroke="var(--c-frame)" stroke-width="1.5"/><rect x="356" y="326" width="6" height="30" rx="3" fill="var(--c-frame)"/><rect x="351" y="347" width="16" height="9" rx="2.5" fill="var(--c-panel)" stroke="var(--c-frame)" stroke-width="1.5"/><rect x="396" y="326" width="6" height="30" rx="3" fill="var(--c-frame)"/><rect x="391" y="338" width="16" height="9" rx="2.5" fill="var(--c-panel)" stroke="var(--c-frame)" stroke-width="1.5"/>
+  <circle cx="148" cy="338" r="5" fill="var(--c-lime)"/><circle cx="148" cy="352" r="5" fill="var(--c-steel)"/>
+  <circle cx="492" cy="338" r="5" fill="var(--c-red)"/><circle cx="492" cy="352" r="5" fill="var(--c-lime)"/>
+  <path d="M100 88h440v272H100z" fill="none" stroke="var(--c-frame)" stroke-width="2"/>
+  <path d="M120 88h92L150 360h-50z" fill="var(--c-glass2)" opacity=".16"/>
+  <path d="M236 88h40l-62 272h-40z" fill="var(--c-glass2)" opacity=".1"/>
+  <rect x="86" y="74" width="468" height="300" rx="14" fill="none" stroke="var(--c-frame)" stroke-width="3"/>
+</svg>
+      <p class="np-bubble" aria-hidden="true" v-text="P.r.bubble">parseFloat falló en 5</p>
+    </div>
+  </div>
+  <div class="np-wrap">
+    <div class="np-console" data-state="sure" :data-state="P.r.empty ? 'empty' : (P.r.ambiguous || P.r.confidence < 60 ? 'unsure' : 'sure')" v-effect="P.r = computePaste(P.text)">
+      <div class="np-floor">
+        <div class="np-panel-head">
+          <label class="np-panel-label" for="np-paste-text"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-mic"></use></svg>Micrófono de la sala</label>
+          <span class="np-count" v-text="P.r.counter">5 de 5 leídos</span>
+        </div>
+        <textarea id="np-paste-text" class="np-paste" rows="6" placeholder="Pega aquí, por ejemplo 1.234,56" spellcheck="false" autocomplete="off" aria-describedby="np-paste-head" v-model="P.text">1.234,56
+-87,90
+12,5
+1.000.000,00
+0,29</textarea>
+        <div class="np-chips" role="group" aria-label="Ejemplos"><span class="np-chips-label">Prueba</span><button type="button" class="np-chip" @click="sample(0)">Exportación del banco</button><button type="button" class="np-chip" @click="sample(1)">Lista de precios</button><button type="button" class="np-chip" @click="sample(2)">Columna ambigua</button><button type="button" class="np-chip" @click="sample(3)">Fila de hoja de cálculo</button><button type="button" class="np-chip" @click="sample(4)">Dígitos árabes</button><button type="button" class="np-chip" @click="sample(5)">Palabras compactas</button><button type="button" class="np-chip" @click="sample(6)">Un valor</button></div>
+      </div>
+      <div class="np-tape">
+        <div class="np-verdict">
+          <p class="np-verdict-head" id="np-paste-head" role="status" v-text="P.r.headline">Se lee como pt-BR, con &quot;,&quot; como separador decimal.</p>
+          <p class="np-verdict-reason" v-text="P.r.reason">&quot;1.234,56&quot; (fila 1) muestra que &quot;,&quot; es el separador decimal</p>
+          <div class="np-confidence" v-show="!P.r.empty"><span>Confianza</span><span class="np-meter"><i style="width:92%" :style="{ width: P.r.confidence + '%' }"></i></span><strong v-text="P.r.confidence + '%'">92%</strong></div>
+        </div>
+        <div class="np-table" v-show="!P.r.empty">
+          <div class="np-thead" aria-hidden="true"><span>Pegaste</span><span>parseFloat</span><span>numberparrot</span></div>
+          <ol class="np-rows" aria-label="Valores leídos">
+        <li class="np-row" data-ok="true" data-pf="bad" style="--i:0" v-for="c in P.r.cells" :key="c.key" :style="{ '--i': c.i }" :data-ok="c.ok ? 'true' : 'false'" :data-pf="c.pfWrong ? 'bad' : 'ok'">
+          <code class="np-row-raw" dir="ltr" v-text="c.raw">1.234,56</code>
+          <code class="np-row-pf" v-text="c.pf">1.234</code>
+          <span class="np-row-np"><code v-text="c.np">1234.56</code><span class="np-row-cur" v-show="c.currency" v-text="c.currency" style="display:none"></span></span>
+          <span class="np-row-note" v-show="c.note" v-text="c.note" style="display:none"></span>
+        </li>
+        <li class="np-row" data-ok="true" data-pf="bad" style="--i:1" data-prerender>
+          <code class="np-row-raw" dir="ltr" v-text="c.raw">-87,90</code>
+          <code class="np-row-pf" v-text="c.pf">-87</code>
+          <span class="np-row-np"><code v-text="c.np">-87.9</code><span class="np-row-cur" v-show="c.currency" v-text="c.currency" style="display:none"></span></span>
+          <span class="np-row-note" v-show="c.note" v-text="c.note" style="display:none"></span>
+        </li>
+        <li class="np-row" data-ok="true" data-pf="bad" style="--i:2" data-prerender>
+          <code class="np-row-raw" dir="ltr" v-text="c.raw">12,5</code>
+          <code class="np-row-pf" v-text="c.pf">12</code>
+          <span class="np-row-np"><code v-text="c.np">12.5</code><span class="np-row-cur" v-show="c.currency" v-text="c.currency" style="display:none"></span></span>
+          <span class="np-row-note" v-show="c.note" v-text="c.note" style="display:none"></span>
+        </li>
+        <li class="np-row" data-ok="true" data-pf="bad" style="--i:3" data-prerender>
+          <code class="np-row-raw" dir="ltr" v-text="c.raw">1.000.000,00</code>
+          <code class="np-row-pf" v-text="c.pf">1</code>
+          <span class="np-row-np"><code v-text="c.np">1000000</code><span class="np-row-cur" v-show="c.currency" v-text="c.currency" style="display:none"></span></span>
+          <span class="np-row-note" v-show="c.note" v-text="c.note" style="display:none"></span>
+        </li>
+        <li class="np-row" data-ok="true" data-pf="bad" style="--i:4" data-prerender>
+          <code class="np-row-raw" dir="ltr" v-text="c.raw">0,29</code>
+          <code class="np-row-pf" v-text="c.pf">0</code>
+          <span class="np-row-np"><code v-text="c.np">0.29</code><span class="np-row-cur" v-show="c.currency" v-text="c.currency" style="display:none"></span></span>
+          <span class="np-row-note" v-show="c.note" v-text="c.note" style="display:none"></span>
+        </li>
+          </ol>
+          <p class="np-more" v-show="P.r.more" style="display:none" v-text="P.r.moreText"></p>
+          <div class="np-tape-foot">
+            <span class="np-wrong"><strong v-text="P.r.wrong">5</strong> mal con parseFloat</span>
+            <span class="np-sum" v-show="P.r.total">Suma <code v-text="P.r.total">1001159.45</code></span>
+            <button type="button" class="np-btn np-btn-sm" @click="copyText(P.r.json, 'json')"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-copy"></use></svg><span v-text="copied === 'json' ? 'Copiado' : 'Copiar como JSON'">Copiar como JSON</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="hall" class="np-sec np-hall" aria-labelledby="hall-title">
+  <div class="np-wrap">
+    <div class="np-hall-head">
+      <header class="np-shead" data-reveal>
+      <p class="np-plate"><span class="np-chan">CAN 2</span><span>El pleno</span></p>
+      <h2 id="hall-title">Un número, 39 delegaciones</h2>
+      <p class="np-slede">Escribe un número. Cada delegado lo escribe a la manera de su país y numberparrot lo lee de vuelta. Cada asiento del pleno se enciende en rojo cuando parseFloat se equivoca.</p>
+    </header>
+      <div class="np-hemi-wrap" aria-hidden="true">
+        <svg class="np-hemi" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 190" aria-hidden="true" focusable="false">
+  <path d="M26 168a154 154 0 0 1 308 0" fill="none" stroke="var(--c-line)" stroke-width="1" stroke-dasharray="2 5" opacity=".7"/>
+  <rect x="162" y="148" width="36" height="22" rx="4" fill="var(--c-frame)"/>
+  <rect x="168" y="154" width="24" height="5" rx="2.5" fill="var(--c-lime)"/>
+<circle class="np-seat" cx="32.8" cy="152.5" r="6.4" data-s="ok" :data-s="B.b.tiles[0].bs"><title>en-US Nueva York</title></circle>
+<circle class="np-seat" cx="62.9" cy="153.8" r="6.4" data-s="ok" :data-s="B.b.tiles[1].bs"><title>en-CA Toronto</title></circle>
+<circle class="np-seat" cx="92.9" cy="155.5" r="6.4" data-s="ok" :data-s="B.b.tiles[2].bs"><title>fr-CA Montreal</title></circle>
+<circle class="np-seat" cx="39.2" cy="122.3" r="6.4" data-s="ok" :data-s="B.b.tiles[3].bs"><title>es-MX Ciudad de México</title></circle>
+<circle class="np-seat" cx="69.7" cy="126.2" r="6.4" data-s="ok" :data-s="B.b.tiles[4].bs"><title>pt-BR São Paulo</title></circle>
+<circle class="np-seat" cx="100.0" cy="131.4" r="6.4" data-s="ok" :data-s="B.b.tiles[5].bs"><title>es-AR Buenos Aires</title></circle>
+<circle class="np-seat" cx="51.8" cy="94.0" r="6.4" data-s="ok" :data-s="B.b.tiles[6].bs"><title>es-CO Bogotá</title></circle>
+<circle class="np-seat" cx="82.9" cy="101.0" r="6.4" data-s="ok" :data-s="B.b.tiles[7].bs"><title>es-CL Santiago</title></circle>
+<circle class="np-seat" cx="113.5" cy="110.4" r="6.4" data-s="ok" :data-s="B.b.tiles[8].bs"><title>en-GB Londres</title></circle>
+<circle class="np-seat" cx="70.0" cy="69.0" r="6.4" data-s="ok" :data-s="B.b.tiles[9].bs"><title>de-DE Berlín</title></circle>
+<circle class="np-seat" cx="101.8" cy="79.7" r="6.4" data-s="ok" :data-s="B.b.tiles[10].bs"><title>fr-FR París</title></circle>
+<circle class="np-seat" cx="93.0" cy="48.3" r="6.4" data-s="ok" :data-s="B.b.tiles[11].bs"><title>es-ES Madrid</title></circle>
+<circle class="np-seat" cx="132.4" cy="94.0" r="6.4" data-s="ok" :data-s="B.b.tiles[12].bs"><title>it-IT Roma</title></circle>
+<circle class="np-seat" cx="125.2" cy="63.5" r="6.4" data-s="ok" :data-s="B.b.tiles[13].bs"><title>nl-NL Ámsterdam</title></circle>
+<circle class="np-seat" cx="119.8" cy="32.8" r="6.4" data-s="ok" :data-s="B.b.tiles[14].bs"><title>pt-PT Lisboa</title></circle>
+<circle class="np-seat" cx="155.2" cy="83.6" r="6.4" data-s="ok" :data-s="B.b.tiles[15].bs"><title>de-CH Zúrich</title></circle>
+<circle class="np-seat" cx="151.8" cy="53.4" r="6.4" data-s="ok" :data-s="B.b.tiles[16].bs"><title>sv-SE Estocolmo</title></circle>
+<circle class="np-seat" cx="149.2" cy="23.2" r="6.4" data-s="ok" :data-s="B.b.tiles[17].bs"><title>pl-PL Varsovia</title></circle>
+<circle class="np-seat" cx="180.0" cy="20.0" r="6.4" data-s="ok" :data-s="B.b.tiles[18].bs"><title>cs-CZ Praga</title></circle>
+<circle class="np-seat" cx="180.0" cy="80.0" r="6.4" data-s="ok" :data-s="B.b.tiles[19].bs"><title>uk-UA Kiev</title></circle>
+<circle class="np-seat" cx="180.0" cy="50.0" r="6.4" data-s="ok" :data-s="B.b.tiles[20].bs"><title>ru-RU Moscú</title></circle>
+<circle class="np-seat" cx="210.8" cy="23.2" r="6.4" data-s="ok" :data-s="B.b.tiles[21].bs"><title>tr-TR Estambul</title></circle>
+<circle class="np-seat" cx="208.2" cy="53.4" r="6.4" data-s="ok" :data-s="B.b.tiles[22].bs"><title>ar-EG El Cairo</title></circle>
+<circle class="np-seat" cx="204.8" cy="83.6" r="6.4" data-s="ok" :data-s="B.b.tiles[23].bs"><title>ar-SA Riad</title></circle>
+<circle class="np-seat" cx="240.2" cy="32.8" r="6.4" data-s="ok" :data-s="B.b.tiles[24].bs"><title>fa-IR Teherán</title></circle>
+<circle class="np-seat" cx="234.8" cy="63.5" r="6.4" data-s="ok" :data-s="B.b.tiles[25].bs"><title>he-IL Tel Aviv</title></circle>
+<circle class="np-seat" cx="227.6" cy="94.0" r="6.4" data-s="ok" :data-s="B.b.tiles[26].bs"><title>sw-KE Nairobi</title></circle>
+<circle class="np-seat" cx="267.0" cy="48.3" r="6.4" data-s="ok" :data-s="B.b.tiles[27].bs"><title>en-ZA Johannesburgo</title></circle>
+<circle class="np-seat" cx="258.2" cy="79.7" r="6.4" data-s="ok" :data-s="B.b.tiles[28].bs"><title>en-IN Bombay</title></circle>
+<circle class="np-seat" cx="290.0" cy="69.0" r="6.4" data-s="ok" :data-s="B.b.tiles[29].bs"><title>hi-IN Delhi</title></circle>
+<circle class="np-seat" cx="246.5" cy="110.4" r="6.4" data-s="ok" :data-s="B.b.tiles[30].bs"><title>bn-BD Daca</title></circle>
+<circle class="np-seat" cx="277.1" cy="101.0" r="6.4" data-s="ok" :data-s="B.b.tiles[31].bs"><title>ur-PK Karachi</title></circle>
+<circle class="np-seat" cx="308.2" cy="94.0" r="6.4" data-s="ok" :data-s="B.b.tiles[32].bs"><title>ja-JP Tokio</title></circle>
+<circle class="np-seat" cx="260.0" cy="131.4" r="6.4" data-s="ok" :data-s="B.b.tiles[33].bs"><title>zh-CN Shanghái</title></circle>
+<circle class="np-seat" cx="290.3" cy="126.2" r="6.4" data-s="ok" :data-s="B.b.tiles[34].bs"><title>ko-KR Seúl</title></circle>
+<circle class="np-seat" cx="320.8" cy="122.3" r="6.4" data-s="ok" :data-s="B.b.tiles[35].bs"><title>th-TH Bangkok</title></circle>
+<circle class="np-seat" cx="267.1" cy="155.5" r="6.4" data-s="ok" :data-s="B.b.tiles[36].bs"><title>vi-VN Hanói</title></circle>
+<circle class="np-seat" cx="297.1" cy="153.8" r="6.4" data-s="ok" :data-s="B.b.tiles[37].bs"><title>id-ID Yakarta</title></circle>
+<circle class="np-seat" cx="327.2" cy="152.5" r="6.4" data-s="ok" :data-s="B.b.tiles[38].bs"><title>en-AU Sídney</title></circle>
+</svg>
+        <p class="np-bubble np-bubble-hall" v-text="B.b.bubble">1234567.891!</p>
+      </div>
+    </div>
+    <div class="np-board" data-mode="number" :data-mode="B.mode" v-effect="B.b = computeBoard(B.text, B.mode)">
+      <div class="np-board-bar">
+        <div class="np-board-in">
+          <label class="np-board-label" for="np-board-text" v-text="B.mode === 'detect' ? 'Pega un número tal como lo encontraste' : (B.mode === 'currency' ? 'Escribe un monto' : 'Escribe un número')">Escribe un número</label>
+          <input id="np-board-text" class="np-board-field" value="1234567.891" v-model="B.text" autocomplete="off" spellcheck="false" aria-describedby="np-board-hint">
+          <div class="np-chips np-examples" v-show="B.mode === 'number'" role="group" aria-label="Ejemplos"><span class="np-chips-label">Prueba</span><button type="button" class="np-chip" dir="ltr" @click="B.text = '1234567.891'">1234567.891</button><button type="button" class="np-chip" dir="ltr" @click="B.text = '-98765.4321'">-98765.4321</button><button type="button" class="np-chip" dir="ltr" @click="B.text = '0.5'">0.5</button><button type="button" class="np-chip" dir="ltr" @click="B.text = '1.234,56'">1.234,56</button></div><div class="np-chips np-examples" style="display:none" v-show="B.mode === 'currency'" role="group" aria-label="Ejemplos"><span class="np-chips-label">Prueba</span><button type="button" class="np-chip" dir="ltr" @click="B.text = '1234.56'">1234.56</button><button type="button" class="np-chip" dir="ltr" @click="B.text = '19.99'">19.99</button><button type="button" class="np-chip" dir="ltr" @click="B.text = '-250'">-250</button><button type="button" class="np-chip" dir="ltr" @click="B.text = '1000000'">1000000</button></div><div class="np-chips np-examples" style="display:none" v-show="B.mode === 'detect'" role="group" aria-label="Ejemplos"><span class="np-chips-label">Prueba</span><button type="button" class="np-chip" dir="ltr" @click="B.text = '1,234'">1,234</button><button type="button" class="np-chip" dir="ltr" @click="B.text = '1.234,56'">1.234,56</button><button type="button" class="np-chip" dir="ltr" @click="B.text = '1 234,5'">1 234,5</button><button type="button" class="np-chip" dir="ltr" @click="B.text = '12,34,567.89'">12,34,567.89</button><button type="button" class="np-chip" dir="ltr" @click="B.text = '١٬٢٣٤٫٥٦'">١٬٢٣٤٫٥٦</button><button type="button" class="np-chip" dir="ltr" @click="B.text = '(1.234,56)'">(1.234,56)</button><button type="button" class="np-chip" dir="ltr" @click="B.text = '1\'234.5'">1'234.5</button><button type="button" class="np-chip" dir="ltr" @click="B.text = '1,5 Mio.'">1,5 Mio.</button></div>
+        </div>
+        <div class="np-board-side">
+          <div class="np-seg" role="radiogroup" aria-label="Modo del tablero"><button type="button" role="radio" class="np-seg-btn" aria-checked="true" :aria-checked="B.mode === 'number' ? 'true' : 'false'" tabindex="0" :tabindex="B.mode === 'number' ? 0 : -1" @click="setMode('number')" @keydown="radioKeys($event)"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-hash"></use></svg><span>Número</span></button><button type="button" role="radio" class="np-seg-btn" aria-checked="false" :aria-checked="B.mode === 'currency' ? 'true' : 'false'" tabindex="-1" :tabindex="B.mode === 'currency' ? 0 : -1" @click="setMode('currency')" @keydown="radioKeys($event)"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-coins"></use></svg><span>Moneda</span></button><button type="button" role="radio" class="np-seg-btn" aria-checked="false" :aria-checked="B.mode === 'detect' ? 'true' : 'false'" tabindex="-1" :tabindex="B.mode === 'detect' ? 0 : -1" @click="setMode('detect')" @keydown="radioKeys($event)"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-scan"></use></svg><span>Detectar</span></button></div>
+          <div class="np-score">
+            <p class="np-score-item np-score-bad"><strong v-text="B.b.wrong">39</strong><span v-text="B.mode === 'detect' ? 'lo leen de otra manera' : 'mal con parseFloat'">mal con parseFloat</span></p>
+            <p class="np-score-item np-score-good"><strong v-text="B.b.right">39</strong><span v-text="B.mode === 'detect' ? 'coinciden con detect()' : (B.mode === 'currency' ? 'bien con parseCurrency' : 'bien con numberparrot')">bien con numberparrot</span></p>
+          </div>
+        </div>
+      </div>
+      <p class="np-board-hint" id="np-board-hint"><span v-text="B.b.labels.hint">Escribe un número en cualquier formato. Cada escritorio lo escribe a su manera y luego lo lee de vuelta.</span> <strong v-text="B.b.note"></strong></p>
+      <div class="np-detect" style="display:none" v-show="B.mode === 'detect'">
+        <div>
+          <p class="np-detect-label">detect() elige</p>
+          <p class="np-detect-value"><span v-text="B.b.detect ? B.b.detect.value : ''"></span><span class="np-badge" :data-warn="B.b.detect && B.b.detect.ambiguous ? 'true' : 'false'" v-text="B.b.detect ? B.b.detect.verdict : ''"></span></p>
+          <div class="np-confidence"><span>Confianza</span><span class="np-meter"><i :style="{ width: (B.b.detect ? B.b.detect.confidence : 0) + '%' }"></i></span><strong v-text="(B.b.detect ? B.b.detect.confidence : 0) + '%'"></strong></div>
+        </div>
+        <div>
+          <p class="np-detect-reason" v-text="B.b.detect ? B.b.detect.reason : ''"></p>
+          <ul class="np-readings" aria-label="Lecturas en todo el pleno">
+            <li v-for="r in (B.b.detect ? B.b.detect.readings : [])" :key="r.value" :data-best="r.best ? 'true' : 'false'"><code v-text="r.value"></code><span v-text="r.count"></span></li>
+          </ul>
+        </div>
+      </div>
+      <p class="np-summary" role="status" v-text="B.b.summary">parseFloat se equivoca en 39 de 39 configuraciones regionales. numberparrot lee todas de vuelta.</p>
+      <div class="np-regions">
+<section class="np-region" aria-labelledby="rg-americas">
+  <header class="np-region-head"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-flag"></use></svg><h3 id="rg-americas">América</h3><span>8 configuraciones regionales</span></header>
+  <ol class="np-desks" aria-label="América">
+<li class="np-desk" data-a="bad" data-b="ok" :data-a="B.b.tiles[0].as" :data-b="B.b.tiles[0].bs">
+  <div class="np-desk-head"><span class="np-desk-code">en-US</span><i class="np-led" aria-hidden="true"></i></div>
+  <p class="np-desk-city">Nueva York</p>
+  <p class="np-desk-val" dir="auto" v-text="B.b.tiles[0].s">1,234,567.891</p>
+  <p class="np-desk-row np-desk-a"><span class="np-desk-label" v-text="B.b.labels.a">parseFloat</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[0].a">1</span></p>
+  <p class="np-desk-row np-desk-b"><span class="np-desk-label" v-text="B.b.labels.b">numberparrot</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[0].b">1234567.891</span></p>
+</li>
+<li class="np-desk" data-a="bad" data-b="ok" :data-a="B.b.tiles[1].as" :data-b="B.b.tiles[1].bs">
+  <div class="np-desk-head"><span class="np-desk-code">en-CA</span><i class="np-led" aria-hidden="true"></i></div>
+  <p class="np-desk-city">Toronto</p>
+  <p class="np-desk-val" dir="auto" v-text="B.b.tiles[1].s">1,234,567.891</p>
+  <p class="np-desk-row np-desk-a"><span class="np-desk-label" v-text="B.b.labels.a">parseFloat</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[1].a">1</span></p>
+  <p class="np-desk-row np-desk-b"><span class="np-desk-label" v-text="B.b.labels.b">numberparrot</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[1].b">1234567.891</span></p>
+</li>
+<li class="np-desk" data-a="bad" data-b="ok" :data-a="B.b.tiles[2].as" :data-b="B.b.tiles[2].bs">
+  <div class="np-desk-head"><span class="np-desk-code">fr-CA</span><i class="np-led" aria-hidden="true"></i></div>
+  <p class="np-desk-city">Montreal</p>
+  <p class="np-desk-val" dir="auto" v-text="B.b.tiles[2].s">1 234 567,891</p>
+  <p class="np-desk-row np-desk-a"><span class="np-desk-label" v-text="B.b.labels.a">parseFloat</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[2].a">1</span></p>
+  <p class="np-desk-row np-desk-b"><span class="np-desk-label" v-text="B.b.labels.b">numberparrot</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[2].b">1234567.891</span></p>
+</li>
+<li class="np-desk" data-a="bad" data-b="ok" :data-a="B.b.tiles[3].as" :data-b="B.b.tiles[3].bs">
+  <div class="np-desk-head"><span class="np-desk-code">es-MX</span><i class="np-led" aria-hidden="true"></i></div>
+  <p class="np-desk-city">Ciudad de México</p>
+  <p class="np-desk-val" dir="auto" v-text="B.b.tiles[3].s">1,234,567.891</p>
+  <p class="np-desk-row np-desk-a"><span class="np-desk-label" v-text="B.b.labels.a">parseFloat</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[3].a">1</span></p>
+  <p class="np-desk-row np-desk-b"><span class="np-desk-label" v-text="B.b.labels.b">numberparrot</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[3].b">1234567.891</span></p>
+</li>
+<li class="np-desk" data-a="bad" data-b="ok" :data-a="B.b.tiles[4].as" :data-b="B.b.tiles[4].bs">
+  <div class="np-desk-head"><span class="np-desk-code">pt-BR</span><i class="np-led" aria-hidden="true"></i></div>
+  <p class="np-desk-city">São Paulo</p>
+  <p class="np-desk-val" dir="auto" v-text="B.b.tiles[4].s">1.234.567,891</p>
+  <p class="np-desk-row np-desk-a"><span class="np-desk-label" v-text="B.b.labels.a">parseFloat</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[4].a">1.234</span></p>
+  <p class="np-desk-row np-desk-b"><span class="np-desk-label" v-text="B.b.labels.b">numberparrot</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[4].b">1234567.891</span></p>
+</li>
+<li class="np-desk" data-a="bad" data-b="ok" :data-a="B.b.tiles[5].as" :data-b="B.b.tiles[5].bs">
+  <div class="np-desk-head"><span class="np-desk-code">es-AR</span><i class="np-led" aria-hidden="true"></i></div>
+  <p class="np-desk-city">Buenos Aires</p>
+  <p class="np-desk-val" dir="auto" v-text="B.b.tiles[5].s">1.234.567,891</p>
+  <p class="np-desk-row np-desk-a"><span class="np-desk-label" v-text="B.b.labels.a">parseFloat</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[5].a">1.234</span></p>
+  <p class="np-desk-row np-desk-b"><span class="np-desk-label" v-text="B.b.labels.b">numberparrot</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[5].b">1234567.891</span></p>
+</li>
+<li class="np-desk" data-a="bad" data-b="ok" :data-a="B.b.tiles[6].as" :data-b="B.b.tiles[6].bs">
+  <div class="np-desk-head"><span class="np-desk-code">es-CO</span><i class="np-led" aria-hidden="true"></i></div>
+  <p class="np-desk-city">Bogotá</p>
+  <p class="np-desk-val" dir="auto" v-text="B.b.tiles[6].s">1.234.567,891</p>
+  <p class="np-desk-row np-desk-a"><span class="np-desk-label" v-text="B.b.labels.a">parseFloat</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[6].a">1.234</span></p>
+  <p class="np-desk-row np-desk-b"><span class="np-desk-label" v-text="B.b.labels.b">numberparrot</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[6].b">1234567.891</span></p>
+</li>
+<li class="np-desk" data-a="bad" data-b="ok" :data-a="B.b.tiles[7].as" :data-b="B.b.tiles[7].bs">
+  <div class="np-desk-head"><span class="np-desk-code">es-CL</span><i class="np-led" aria-hidden="true"></i></div>
+  <p class="np-desk-city">Santiago</p>
+  <p class="np-desk-val" dir="auto" v-text="B.b.tiles[7].s">1.234.567,891</p>
+  <p class="np-desk-row np-desk-a"><span class="np-desk-label" v-text="B.b.labels.a">parseFloat</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[7].a">1.234</span></p>
+  <p class="np-desk-row np-desk-b"><span class="np-desk-label" v-text="B.b.labels.b">numberparrot</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[7].b">1234567.891</span></p>
+</li>
+  </ol>
+</section>
+<section class="np-region" aria-labelledby="rg-europe">
+  <header class="np-region-head"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-flag"></use></svg><h3 id="rg-europe">Europa</h3><span>14 configuraciones regionales</span></header>
+  <ol class="np-desks" aria-label="Europa">
+<li class="np-desk" data-a="bad" data-b="ok" :data-a="B.b.tiles[8].as" :data-b="B.b.tiles[8].bs">
+  <div class="np-desk-head"><span class="np-desk-code">en-GB</span><i class="np-led" aria-hidden="true"></i></div>
+  <p class="np-desk-city">Londres</p>
+  <p class="np-desk-val" dir="auto" v-text="B.b.tiles[8].s">1,234,567.891</p>
+  <p class="np-desk-row np-desk-a"><span class="np-desk-label" v-text="B.b.labels.a">parseFloat</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[8].a">1</span></p>
+  <p class="np-desk-row np-desk-b"><span class="np-desk-label" v-text="B.b.labels.b">numberparrot</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[8].b">1234567.891</span></p>
+</li>
+<li class="np-desk" data-a="bad" data-b="ok" :data-a="B.b.tiles[9].as" :data-b="B.b.tiles[9].bs">
+  <div class="np-desk-head"><span class="np-desk-code">de-DE</span><i class="np-led" aria-hidden="true"></i></div>
+  <p class="np-desk-city">Berlín</p>
+  <p class="np-desk-val" dir="auto" v-text="B.b.tiles[9].s">1.234.567,891</p>
+  <p class="np-desk-row np-desk-a"><span class="np-desk-label" v-text="B.b.labels.a">parseFloat</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[9].a">1.234</span></p>
+  <p class="np-desk-row np-desk-b"><span class="np-desk-label" v-text="B.b.labels.b">numberparrot</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[9].b">1234567.891</span></p>
+</li>
+<li class="np-desk" data-a="bad" data-b="ok" :data-a="B.b.tiles[10].as" :data-b="B.b.tiles[10].bs">
+  <div class="np-desk-head"><span class="np-desk-code">fr-FR</span><i class="np-led" aria-hidden="true"></i></div>
+  <p class="np-desk-city">París</p>
+  <p class="np-desk-val" dir="auto" v-text="B.b.tiles[10].s">1 234 567,891</p>
+  <p class="np-desk-row np-desk-a"><span class="np-desk-label" v-text="B.b.labels.a">parseFloat</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[10].a">1</span></p>
+  <p class="np-desk-row np-desk-b"><span class="np-desk-label" v-text="B.b.labels.b">numberparrot</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[10].b">1234567.891</span></p>
+</li>
+<li class="np-desk" data-a="bad" data-b="ok" :data-a="B.b.tiles[11].as" :data-b="B.b.tiles[11].bs">
+  <div class="np-desk-head"><span class="np-desk-code">es-ES</span><i class="np-led" aria-hidden="true"></i></div>
+  <p class="np-desk-city">Madrid</p>
+  <p class="np-desk-val" dir="auto" v-text="B.b.tiles[11].s">1.234.567,891</p>
+  <p class="np-desk-row np-desk-a"><span class="np-desk-label" v-text="B.b.labels.a">parseFloat</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[11].a">1.234</span></p>
+  <p class="np-desk-row np-desk-b"><span class="np-desk-label" v-text="B.b.labels.b">numberparrot</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[11].b">1234567.891</span></p>
+</li>
+<li class="np-desk" data-a="bad" data-b="ok" :data-a="B.b.tiles[12].as" :data-b="B.b.tiles[12].bs">
+  <div class="np-desk-head"><span class="np-desk-code">it-IT</span><i class="np-led" aria-hidden="true"></i></div>
+  <p class="np-desk-city">Roma</p>
+  <p class="np-desk-val" dir="auto" v-text="B.b.tiles[12].s">1.234.567,891</p>
+  <p class="np-desk-row np-desk-a"><span class="np-desk-label" v-text="B.b.labels.a">parseFloat</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[12].a">1.234</span></p>
+  <p class="np-desk-row np-desk-b"><span class="np-desk-label" v-text="B.b.labels.b">numberparrot</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[12].b">1234567.891</span></p>
+</li>
+<li class="np-desk" data-a="bad" data-b="ok" :data-a="B.b.tiles[13].as" :data-b="B.b.tiles[13].bs">
+  <div class="np-desk-head"><span class="np-desk-code">nl-NL</span><i class="np-led" aria-hidden="true"></i></div>
+  <p class="np-desk-city">Ámsterdam</p>
+  <p class="np-desk-val" dir="auto" v-text="B.b.tiles[13].s">1.234.567,891</p>
+  <p class="np-desk-row np-desk-a"><span class="np-desk-label" v-text="B.b.labels.a">parseFloat</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[13].a">1.234</span></p>
+  <p class="np-desk-row np-desk-b"><span class="np-desk-label" v-text="B.b.labels.b">numberparrot</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[13].b">1234567.891</span></p>
+</li>
+<li class="np-desk" data-a="bad" data-b="ok" :data-a="B.b.tiles[14].as" :data-b="B.b.tiles[14].bs">
+  <div class="np-desk-head"><span class="np-desk-code">pt-PT</span><i class="np-led" aria-hidden="true"></i></div>
+  <p class="np-desk-city">Lisboa</p>
+  <p class="np-desk-val" dir="auto" v-text="B.b.tiles[14].s">1 234 567,891</p>
+  <p class="np-desk-row np-desk-a"><span class="np-desk-label" v-text="B.b.labels.a">parseFloat</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[14].a">1</span></p>
+  <p class="np-desk-row np-desk-b"><span class="np-desk-label" v-text="B.b.labels.b">numberparrot</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[14].b">1234567.891</span></p>
+</li>
+<li class="np-desk" data-a="bad" data-b="ok" :data-a="B.b.tiles[15].as" :data-b="B.b.tiles[15].bs">
+  <div class="np-desk-head"><span class="np-desk-code">de-CH</span><i class="np-led" aria-hidden="true"></i></div>
+  <p class="np-desk-city">Zúrich</p>
+  <p class="np-desk-val" dir="auto" v-text="B.b.tiles[15].s">1'234'567.891</p>
+  <p class="np-desk-row np-desk-a"><span class="np-desk-label" v-text="B.b.labels.a">parseFloat</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[15].a">1</span></p>
+  <p class="np-desk-row np-desk-b"><span class="np-desk-label" v-text="B.b.labels.b">numberparrot</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[15].b">1234567.891</span></p>
+</li>
+<li class="np-desk" data-a="bad" data-b="ok" :data-a="B.b.tiles[16].as" :data-b="B.b.tiles[16].bs">
+  <div class="np-desk-head"><span class="np-desk-code">sv-SE</span><i class="np-led" aria-hidden="true"></i></div>
+  <p class="np-desk-city">Estocolmo</p>
+  <p class="np-desk-val" dir="auto" v-text="B.b.tiles[16].s">1 234 567,891</p>
+  <p class="np-desk-row np-desk-a"><span class="np-desk-label" v-text="B.b.labels.a">parseFloat</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[16].a">1</span></p>
+  <p class="np-desk-row np-desk-b"><span class="np-desk-label" v-text="B.b.labels.b">numberparrot</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[16].b">1234567.891</span></p>
+</li>
+<li class="np-desk" data-a="bad" data-b="ok" :data-a="B.b.tiles[17].as" :data-b="B.b.tiles[17].bs">
+  <div class="np-desk-head"><span class="np-desk-code">pl-PL</span><i class="np-led" aria-hidden="true"></i></div>
+  <p class="np-desk-city">Varsovia</p>
+  <p class="np-desk-val" dir="auto" v-text="B.b.tiles[17].s">1 234 567,891</p>
+  <p class="np-desk-row np-desk-a"><span class="np-desk-label" v-text="B.b.labels.a">parseFloat</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[17].a">1</span></p>
+  <p class="np-desk-row np-desk-b"><span class="np-desk-label" v-text="B.b.labels.b">numberparrot</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[17].b">1234567.891</span></p>
+</li>
+<li class="np-desk" data-a="bad" data-b="ok" :data-a="B.b.tiles[18].as" :data-b="B.b.tiles[18].bs">
+  <div class="np-desk-head"><span class="np-desk-code">cs-CZ</span><i class="np-led" aria-hidden="true"></i></div>
+  <p class="np-desk-city">Praga</p>
+  <p class="np-desk-val" dir="auto" v-text="B.b.tiles[18].s">1 234 567,891</p>
+  <p class="np-desk-row np-desk-a"><span class="np-desk-label" v-text="B.b.labels.a">parseFloat</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[18].a">1</span></p>
+  <p class="np-desk-row np-desk-b"><span class="np-desk-label" v-text="B.b.labels.b">numberparrot</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[18].b">1234567.891</span></p>
+</li>
+<li class="np-desk" data-a="bad" data-b="ok" :data-a="B.b.tiles[19].as" :data-b="B.b.tiles[19].bs">
+  <div class="np-desk-head"><span class="np-desk-code">uk-UA</span><i class="np-led" aria-hidden="true"></i></div>
+  <p class="np-desk-city">Kiev</p>
+  <p class="np-desk-val" dir="auto" v-text="B.b.tiles[19].s">1 234 567,891</p>
+  <p class="np-desk-row np-desk-a"><span class="np-desk-label" v-text="B.b.labels.a">parseFloat</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[19].a">1</span></p>
+  <p class="np-desk-row np-desk-b"><span class="np-desk-label" v-text="B.b.labels.b">numberparrot</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[19].b">1234567.891</span></p>
+</li>
+<li class="np-desk" data-a="bad" data-b="ok" :data-a="B.b.tiles[20].as" :data-b="B.b.tiles[20].bs">
+  <div class="np-desk-head"><span class="np-desk-code">ru-RU</span><i class="np-led" aria-hidden="true"></i></div>
+  <p class="np-desk-city">Moscú</p>
+  <p class="np-desk-val" dir="auto" v-text="B.b.tiles[20].s">1 234 567,891</p>
+  <p class="np-desk-row np-desk-a"><span class="np-desk-label" v-text="B.b.labels.a">parseFloat</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[20].a">1</span></p>
+  <p class="np-desk-row np-desk-b"><span class="np-desk-label" v-text="B.b.labels.b">numberparrot</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[20].b">1234567.891</span></p>
+</li>
+<li class="np-desk" data-a="bad" data-b="ok" :data-a="B.b.tiles[21].as" :data-b="B.b.tiles[21].bs">
+  <div class="np-desk-head"><span class="np-desk-code">tr-TR</span><i class="np-led" aria-hidden="true"></i></div>
+  <p class="np-desk-city">Estambul</p>
+  <p class="np-desk-val" dir="auto" v-text="B.b.tiles[21].s">1.234.567,891</p>
+  <p class="np-desk-row np-desk-a"><span class="np-desk-label" v-text="B.b.labels.a">parseFloat</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[21].a">1.234</span></p>
+  <p class="np-desk-row np-desk-b"><span class="np-desk-label" v-text="B.b.labels.b">numberparrot</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[21].b">1234567.891</span></p>
+</li>
+  </ol>
+</section>
+<section class="np-region" aria-labelledby="rg-mea">
+  <header class="np-region-head"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-flag"></use></svg><h3 id="rg-mea">Oriente Medio y África</h3><span>6 configuraciones regionales</span></header>
+  <ol class="np-desks" aria-label="Oriente Medio y África">
+<li class="np-desk" data-a="bad" data-b="ok" :data-a="B.b.tiles[22].as" :data-b="B.b.tiles[22].bs">
+  <div class="np-desk-head"><span class="np-desk-code">ar-EG</span><i class="np-led" aria-hidden="true"></i></div>
+  <p class="np-desk-city">El Cairo</p>
+  <p class="np-desk-val" dir="auto" v-text="B.b.tiles[22].s">١٬٢٣٤٬٥٦٧٫٨٩١</p>
+  <p class="np-desk-row np-desk-a"><span class="np-desk-label" v-text="B.b.labels.a">parseFloat</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[22].a">NaN</span></p>
+  <p class="np-desk-row np-desk-b"><span class="np-desk-label" v-text="B.b.labels.b">numberparrot</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[22].b">1234567.891</span></p>
+</li>
+<li class="np-desk" data-a="bad" data-b="ok" :data-a="B.b.tiles[23].as" :data-b="B.b.tiles[23].bs">
+  <div class="np-desk-head"><span class="np-desk-code">ar-SA</span><i class="np-led" aria-hidden="true"></i></div>
+  <p class="np-desk-city">Riad</p>
+  <p class="np-desk-val" dir="auto" v-text="B.b.tiles[23].s">١٬٢٣٤٬٥٦٧٫٨٩١</p>
+  <p class="np-desk-row np-desk-a"><span class="np-desk-label" v-text="B.b.labels.a">parseFloat</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[23].a">NaN</span></p>
+  <p class="np-desk-row np-desk-b"><span class="np-desk-label" v-text="B.b.labels.b">numberparrot</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[23].b">1234567.891</span></p>
+</li>
+<li class="np-desk" data-a="bad" data-b="ok" :data-a="B.b.tiles[24].as" :data-b="B.b.tiles[24].bs">
+  <div class="np-desk-head"><span class="np-desk-code">fa-IR</span><i class="np-led" aria-hidden="true"></i></div>
+  <p class="np-desk-city">Teherán</p>
+  <p class="np-desk-val" dir="auto" v-text="B.b.tiles[24].s">۱٬۲۳۴٬۵۶۷٫۸۹۱</p>
+  <p class="np-desk-row np-desk-a"><span class="np-desk-label" v-text="B.b.labels.a">parseFloat</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[24].a">NaN</span></p>
+  <p class="np-desk-row np-desk-b"><span class="np-desk-label" v-text="B.b.labels.b">numberparrot</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[24].b">1234567.891</span></p>
+</li>
+<li class="np-desk" data-a="bad" data-b="ok" :data-a="B.b.tiles[25].as" :data-b="B.b.tiles[25].bs">
+  <div class="np-desk-head"><span class="np-desk-code">he-IL</span><i class="np-led" aria-hidden="true"></i></div>
+  <p class="np-desk-city">Tel Aviv</p>
+  <p class="np-desk-val" dir="auto" v-text="B.b.tiles[25].s">1,234,567.891</p>
+  <p class="np-desk-row np-desk-a"><span class="np-desk-label" v-text="B.b.labels.a">parseFloat</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[25].a">1</span></p>
+  <p class="np-desk-row np-desk-b"><span class="np-desk-label" v-text="B.b.labels.b">numberparrot</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[25].b">1234567.891</span></p>
+</li>
+<li class="np-desk" data-a="bad" data-b="ok" :data-a="B.b.tiles[26].as" :data-b="B.b.tiles[26].bs">
+  <div class="np-desk-head"><span class="np-desk-code">sw-KE</span><i class="np-led" aria-hidden="true"></i></div>
+  <p class="np-desk-city">Nairobi</p>
+  <p class="np-desk-val" dir="auto" v-text="B.b.tiles[26].s">1,234,567.891</p>
+  <p class="np-desk-row np-desk-a"><span class="np-desk-label" v-text="B.b.labels.a">parseFloat</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[26].a">1</span></p>
+  <p class="np-desk-row np-desk-b"><span class="np-desk-label" v-text="B.b.labels.b">numberparrot</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[26].b">1234567.891</span></p>
+</li>
+<li class="np-desk" data-a="bad" data-b="ok" :data-a="B.b.tiles[27].as" :data-b="B.b.tiles[27].bs">
+  <div class="np-desk-head"><span class="np-desk-code">en-ZA</span><i class="np-led" aria-hidden="true"></i></div>
+  <p class="np-desk-city">Johannesburgo</p>
+  <p class="np-desk-val" dir="auto" v-text="B.b.tiles[27].s">1 234 567,891</p>
+  <p class="np-desk-row np-desk-a"><span class="np-desk-label" v-text="B.b.labels.a">parseFloat</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[27].a">1</span></p>
+  <p class="np-desk-row np-desk-b"><span class="np-desk-label" v-text="B.b.labels.b">numberparrot</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[27].b">1234567.891</span></p>
+</li>
+  </ol>
+</section>
+<section class="np-region" aria-labelledby="rg-south-asia">
+  <header class="np-region-head"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-flag"></use></svg><h3 id="rg-south-asia">Asia meridional</h3><span>4 configuraciones regionales</span></header>
+  <ol class="np-desks" aria-label="Asia meridional">
+<li class="np-desk" data-a="bad" data-b="ok" :data-a="B.b.tiles[28].as" :data-b="B.b.tiles[28].bs">
+  <div class="np-desk-head"><span class="np-desk-code">en-IN</span><i class="np-led" aria-hidden="true"></i></div>
+  <p class="np-desk-city">Bombay</p>
+  <p class="np-desk-val" dir="auto" v-text="B.b.tiles[28].s">12,34,567.891</p>
+  <p class="np-desk-row np-desk-a"><span class="np-desk-label" v-text="B.b.labels.a">parseFloat</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[28].a">12</span></p>
+  <p class="np-desk-row np-desk-b"><span class="np-desk-label" v-text="B.b.labels.b">numberparrot</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[28].b">1234567.891</span></p>
+</li>
+<li class="np-desk" data-a="bad" data-b="ok" :data-a="B.b.tiles[29].as" :data-b="B.b.tiles[29].bs">
+  <div class="np-desk-head"><span class="np-desk-code">hi-IN</span><i class="np-led" aria-hidden="true"></i></div>
+  <p class="np-desk-city">Delhi</p>
+  <p class="np-desk-val" dir="auto" v-text="B.b.tiles[29].s">12,34,567.891</p>
+  <p class="np-desk-row np-desk-a"><span class="np-desk-label" v-text="B.b.labels.a">parseFloat</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[29].a">12</span></p>
+  <p class="np-desk-row np-desk-b"><span class="np-desk-label" v-text="B.b.labels.b">numberparrot</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[29].b">1234567.891</span></p>
+</li>
+<li class="np-desk" data-a="bad" data-b="ok" :data-a="B.b.tiles[30].as" :data-b="B.b.tiles[30].bs">
+  <div class="np-desk-head"><span class="np-desk-code">bn-BD</span><i class="np-led" aria-hidden="true"></i></div>
+  <p class="np-desk-city">Daca</p>
+  <p class="np-desk-val" dir="auto" v-text="B.b.tiles[30].s">১২,৩৪,৫৬৭.৮৯১</p>
+  <p class="np-desk-row np-desk-a"><span class="np-desk-label" v-text="B.b.labels.a">parseFloat</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[30].a">NaN</span></p>
+  <p class="np-desk-row np-desk-b"><span class="np-desk-label" v-text="B.b.labels.b">numberparrot</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[30].b">1234567.891</span></p>
+</li>
+<li class="np-desk" data-a="bad" data-b="ok" :data-a="B.b.tiles[31].as" :data-b="B.b.tiles[31].bs">
+  <div class="np-desk-head"><span class="np-desk-code">ur-PK</span><i class="np-led" aria-hidden="true"></i></div>
+  <p class="np-desk-city">Karachi</p>
+  <p class="np-desk-val" dir="auto" v-text="B.b.tiles[31].s">1,234,567.891</p>
+  <p class="np-desk-row np-desk-a"><span class="np-desk-label" v-text="B.b.labels.a">parseFloat</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[31].a">1</span></p>
+  <p class="np-desk-row np-desk-b"><span class="np-desk-label" v-text="B.b.labels.b">numberparrot</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[31].b">1234567.891</span></p>
+</li>
+  </ol>
+</section>
+<section class="np-region" aria-labelledby="rg-asia-pacific">
+  <header class="np-region-head"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-flag"></use></svg><h3 id="rg-asia-pacific">Asia oriental y Pacífico</h3><span>7 configuraciones regionales</span></header>
+  <ol class="np-desks" aria-label="Asia oriental y Pacífico">
+<li class="np-desk" data-a="bad" data-b="ok" :data-a="B.b.tiles[32].as" :data-b="B.b.tiles[32].bs">
+  <div class="np-desk-head"><span class="np-desk-code">ja-JP</span><i class="np-led" aria-hidden="true"></i></div>
+  <p class="np-desk-city">Tokio</p>
+  <p class="np-desk-val" dir="auto" v-text="B.b.tiles[32].s">1,234,567.891</p>
+  <p class="np-desk-row np-desk-a"><span class="np-desk-label" v-text="B.b.labels.a">parseFloat</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[32].a">1</span></p>
+  <p class="np-desk-row np-desk-b"><span class="np-desk-label" v-text="B.b.labels.b">numberparrot</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[32].b">1234567.891</span></p>
+</li>
+<li class="np-desk" data-a="bad" data-b="ok" :data-a="B.b.tiles[33].as" :data-b="B.b.tiles[33].bs">
+  <div class="np-desk-head"><span class="np-desk-code">zh-CN</span><i class="np-led" aria-hidden="true"></i></div>
+  <p class="np-desk-city">Shanghái</p>
+  <p class="np-desk-val" dir="auto" v-text="B.b.tiles[33].s">1,234,567.891</p>
+  <p class="np-desk-row np-desk-a"><span class="np-desk-label" v-text="B.b.labels.a">parseFloat</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[33].a">1</span></p>
+  <p class="np-desk-row np-desk-b"><span class="np-desk-label" v-text="B.b.labels.b">numberparrot</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[33].b">1234567.891</span></p>
+</li>
+<li class="np-desk" data-a="bad" data-b="ok" :data-a="B.b.tiles[34].as" :data-b="B.b.tiles[34].bs">
+  <div class="np-desk-head"><span class="np-desk-code">ko-KR</span><i class="np-led" aria-hidden="true"></i></div>
+  <p class="np-desk-city">Seúl</p>
+  <p class="np-desk-val" dir="auto" v-text="B.b.tiles[34].s">1,234,567.891</p>
+  <p class="np-desk-row np-desk-a"><span class="np-desk-label" v-text="B.b.labels.a">parseFloat</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[34].a">1</span></p>
+  <p class="np-desk-row np-desk-b"><span class="np-desk-label" v-text="B.b.labels.b">numberparrot</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[34].b">1234567.891</span></p>
+</li>
+<li class="np-desk" data-a="bad" data-b="ok" :data-a="B.b.tiles[35].as" :data-b="B.b.tiles[35].bs">
+  <div class="np-desk-head"><span class="np-desk-code">th-TH</span><i class="np-led" aria-hidden="true"></i></div>
+  <p class="np-desk-city">Bangkok</p>
+  <p class="np-desk-val" dir="auto" v-text="B.b.tiles[35].s">1,234,567.891</p>
+  <p class="np-desk-row np-desk-a"><span class="np-desk-label" v-text="B.b.labels.a">parseFloat</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[35].a">1</span></p>
+  <p class="np-desk-row np-desk-b"><span class="np-desk-label" v-text="B.b.labels.b">numberparrot</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[35].b">1234567.891</span></p>
+</li>
+<li class="np-desk" data-a="bad" data-b="ok" :data-a="B.b.tiles[36].as" :data-b="B.b.tiles[36].bs">
+  <div class="np-desk-head"><span class="np-desk-code">vi-VN</span><i class="np-led" aria-hidden="true"></i></div>
+  <p class="np-desk-city">Hanói</p>
+  <p class="np-desk-val" dir="auto" v-text="B.b.tiles[36].s">1.234.567,891</p>
+  <p class="np-desk-row np-desk-a"><span class="np-desk-label" v-text="B.b.labels.a">parseFloat</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[36].a">1.234</span></p>
+  <p class="np-desk-row np-desk-b"><span class="np-desk-label" v-text="B.b.labels.b">numberparrot</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[36].b">1234567.891</span></p>
+</li>
+<li class="np-desk" data-a="bad" data-b="ok" :data-a="B.b.tiles[37].as" :data-b="B.b.tiles[37].bs">
+  <div class="np-desk-head"><span class="np-desk-code">id-ID</span><i class="np-led" aria-hidden="true"></i></div>
+  <p class="np-desk-city">Yakarta</p>
+  <p class="np-desk-val" dir="auto" v-text="B.b.tiles[37].s">1.234.567,891</p>
+  <p class="np-desk-row np-desk-a"><span class="np-desk-label" v-text="B.b.labels.a">parseFloat</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[37].a">1.234</span></p>
+  <p class="np-desk-row np-desk-b"><span class="np-desk-label" v-text="B.b.labels.b">numberparrot</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[37].b">1234567.891</span></p>
+</li>
+<li class="np-desk" data-a="bad" data-b="ok" :data-a="B.b.tiles[38].as" :data-b="B.b.tiles[38].bs">
+  <div class="np-desk-head"><span class="np-desk-code">en-AU</span><i class="np-led" aria-hidden="true"></i></div>
+  <p class="np-desk-city">Sídney</p>
+  <p class="np-desk-val" dir="auto" v-text="B.b.tiles[38].s">1,234,567.891</p>
+  <p class="np-desk-row np-desk-a"><span class="np-desk-label" v-text="B.b.labels.a">parseFloat</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[38].a">1</span></p>
+  <p class="np-desk-row np-desk-b"><span class="np-desk-label" v-text="B.b.labels.b">numberparrot</span><span class="np-desk-out" dir="auto" v-text="B.b.tiles[38].b">1234567.891</span></p>
+</li>
+  </ol>
+</section>
+      </div>
+      <div class="np-legend">
+        <span><i class="np-swatch np-swatch-bad"></i>Número incorrecto o NaN</span>
+        <span><i class="np-swatch np-swatch-good"></i>Exactamente correcto</span>
+        <span><i class="np-swatch np-swatch-alt"></i>Otra lectura válida</span>
+        <span class="np-legend-note">Escrito en vivo por <code>Intl.NumberFormat</code> en tu navegador y leído de vuelta por numberparrot 1.2.0.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="record" class="np-sec np-record" aria-labelledby="rec-title">
+  <div class="np-wrap">
+    <header class="np-shead" data-reveal>
+      <p class="np-plate"><span class="np-chan">CAN 3</span><span>El acta</span></p>
+      <h2 id="rec-title">El acta literal</h2>
+      <p class="np-slede">Cada sesión es un delegado que dice un número a la manera de su país. El veredicto es lo que <code>parseFloat</code> hizo con él. numberparrot toma nota de cada uno correctamente.</p>
+    </header>
+    <div class="np-paper" data-reveal>
+      <div class="np-paper-head"><span><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-printer"></use></svg>Acta de la sesión</span><span class="np-paper-meta">Página <b id="np-rec-page">1</b>/<span id="np-rec-pages">4</span></span></div>
+      <div class="np-rec" role="table" aria-label="Acta: números escritos en distintas configuraciones regionales y cómo se interpretan">
+        <div class="np-rec-row np-rec-headrow" role="row"><span class="np-rec-th np-c-no" role="columnheader">N.º</span><span class="np-rec-th np-c-from" role="columnheader">Delegación</span><span class="np-rec-th np-c-spoken" role="columnheader">Dicho</span><span class="np-rec-th np-c-pf" role="columnheader">parseFloat</span><span class="np-rec-th np-c-np" role="columnheader">numberparrot</span><span class="np-rec-th np-c-verdict" role="columnheader">Veredicto</span></div>
+<div class="np-rec-row" role="row" data-status="misheard">
+      <span class="np-rec-cell np-c-no" role="cell" data-label="N.º">01</span>
+      <span class="np-rec-cell np-c-from" role="cell" data-label="Delegación">São Paulo</span>
+      <span class="np-rec-cell np-c-spoken" role="cell" dir="auto" data-label="Dicho"><code>1.234,56</code></span>
+      <span class="np-rec-cell np-c-pf" role="cell" data-label="parseFloat"><code>1.234</code></span>
+      <span class="np-rec-cell np-c-np" role="cell" data-label="numberparrot"><code>1234.56</code></span>
+      <span class="np-rec-cell np-c-verdict" role="cell" data-label="Veredicto"><b class="np-stamp">Mal oído</b></span>
+    </div>
+<div class="np-rec-row" role="row" data-status="misheard">
+      <span class="np-rec-cell np-c-no" role="cell" data-label="N.º">02</span>
+      <span class="np-rec-cell np-c-from" role="cell" data-label="Delegación">Zúrich</span>
+      <span class="np-rec-cell np-c-spoken" role="cell" dir="auto" data-label="Dicho"><code>1'234'567.89</code></span>
+      <span class="np-rec-cell np-c-pf" role="cell" data-label="parseFloat"><code>1</code></span>
+      <span class="np-rec-cell np-c-np" role="cell" data-label="numberparrot"><code>1234567.89</code></span>
+      <span class="np-rec-cell np-c-verdict" role="cell" data-label="Veredicto"><b class="np-stamp">Mal oído</b></span>
+    </div>
+<div class="np-rec-row" role="row" data-status="misheard">
+      <span class="np-rec-cell np-c-no" role="cell" data-label="N.º">03</span>
+      <span class="np-rec-cell np-c-from" role="cell" data-label="Delegación">Bombay</span>
+      <span class="np-rec-cell np-c-spoken" role="cell" dir="auto" data-label="Dicho"><code>12,34,567.89</code></span>
+      <span class="np-rec-cell np-c-pf" role="cell" data-label="parseFloat"><code>12</code></span>
+      <span class="np-rec-cell np-c-np" role="cell" data-label="numberparrot"><code>1234567.89</code></span>
+      <span class="np-rec-cell np-c-verdict" role="cell" data-label="Veredicto"><b class="np-stamp">Mal oído</b></span>
+    </div>
+<div class="np-rec-row" role="row" data-status="misheard">
+      <span class="np-rec-cell np-c-no" role="cell" data-label="N.º">04</span>
+      <span class="np-rec-cell np-c-from" role="cell" data-label="Delegación">París</span>
+      <span class="np-rec-cell np-c-spoken" role="cell" dir="auto" data-label="Dicho"><code>1 234,50 €</code></span>
+      <span class="np-rec-cell np-c-pf" role="cell" data-label="parseFloat"><code>1</code></span>
+      <span class="np-rec-cell np-c-np" role="cell" data-label="numberparrot"><code>1234.5</code></span>
+      <span class="np-rec-cell np-c-verdict" role="cell" data-label="Veredicto"><b class="np-stamp">Mal oído</b></span>
+    </div>
+<div class="np-rec-row" role="row" data-status="lost">
+      <span class="np-rec-cell np-c-no" role="cell" data-label="N.º">05</span>
+      <span class="np-rec-cell np-c-from" role="cell" data-label="Delegación">El Cairo</span>
+      <span class="np-rec-cell np-c-spoken" role="cell" dir="auto" data-label="Dicho"><code>١٬٢٣٤٫٥٦</code></span>
+      <span class="np-rec-cell np-c-pf" role="cell" data-label="parseFloat"><code>NaN</code></span>
+      <span class="np-rec-cell np-c-np" role="cell" data-label="numberparrot"><code>1234.56</code></span>
+      <span class="np-rec-cell np-c-verdict" role="cell" data-label="Veredicto"><b class="np-stamp">Perdido</b></span>
+    </div>
+<div class="np-rec-row" role="row" data-status="lost">
+      <span class="np-rec-cell np-c-no" role="cell" data-label="N.º">06</span>
+      <span class="np-rec-cell np-c-from" role="cell" data-label="Delegación">Nueva York</span>
+      <span class="np-rec-cell np-c-spoken" role="cell" dir="auto" data-label="Dicho"><code>$1,234.56</code></span>
+      <span class="np-rec-cell np-c-pf" role="cell" data-label="parseFloat"><code>NaN</code></span>
+      <span class="np-rec-cell np-c-np" role="cell" data-label="numberparrot"><code>1234.56</code></span>
+      <span class="np-rec-cell np-c-verdict" role="cell" data-label="Veredicto"><b class="np-stamp">Perdido</b></span>
+    </div>
+      </div>
+      <div class="np-paper-foot">
+        <p><span><i class="np-dot np-dot-verbatim"></i>Literal: parseFloat acertó</span><span><i class="np-dot np-dot-misheard"></i>Mal oído: un número incorrecto</span><span><i class="np-dot np-dot-lost"></i>Perdido: NaN</span></p>
+        <button type="button" class="np-btn np-btn-sm" id="np-rec-next"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-arrow"></use></svg>Siguiente sesión</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="cases" class="np-sec np-cases" aria-labelledby="cases-title">
+  <div class="np-wrap">
+    <header class="np-shead" data-reveal>
+      <p class="np-plate"><span class="np-chan">CAN 4</span><span>Casos</span></p>
+      <h2 id="cases-title">7 casos antes de la sesión</h2>
+      <p class="np-slede">Los números casi nunca nacen en tu código. Llegan de compradores, bancos, scrapers y hojas de cálculo, escritos como los escribe quien los envía.</p>
+    </header>
+    <div class="np-folders" data-reveal>
+      <div class="np-tabs" role="tablist" aria-label="Casos" aria-orientation="vertical">
+<button type="button" class="np-tab" role="tab" id="case-tab-0" aria-controls="case-panel-0" aria-selected="true" tabindex="0" :aria-selected="cs === 0 ? 'true' : 'false'" :tabindex="cs === 0 ? 0 : -1" @click="cs = 0" @keydown="tabKeys($event)"><span class="np-tab-no" aria-hidden="true">01</span><span class="np-tab-title">Pago y campos de precio</span></button>
+<button type="button" class="np-tab" role="tab" id="case-tab-1" aria-controls="case-panel-1" aria-selected="false" tabindex="-1" :aria-selected="cs === 1 ? 'true' : 'false'" :tabindex="cs === 1 ? 0 : -1" @click="cs = 1" @keydown="tabKeys($event)"><span class="np-tab-no" aria-hidden="true">02</span><span class="np-tab-title">CSV y exportaciones del banco</span></button>
+<button type="button" class="np-tab" role="tab" id="case-tab-2" aria-controls="case-panel-2" aria-selected="false" tabindex="-1" :aria-selected="cs === 2 ? 'true' : 'false'" :tabindex="cs === 2 ? 0 : -1" @click="cs = 2" @keydown="tabKeys($event)"><span class="np-tab-no" aria-hidden="true">03</span><span class="np-tab-title">Precios copiados y extraídos</span></button>
+<button type="button" class="np-tab" role="tab" id="case-tab-3" aria-controls="case-panel-3" aria-selected="false" tabindex="-1" :aria-selected="cs === 3 ? 'true' : 'false'" :tabindex="cs === 3 ? 0 : -1" @click="cs = 3" @keydown="tabKeys($event)"><span class="np-tab-no" aria-hidden="true">04</span><span class="np-tab-title">Informes contables</span></button>
+<button type="button" class="np-tab" role="tab" id="case-tab-4" aria-controls="case-panel-4" aria-selected="false" tabindex="-1" :aria-selected="cs === 4 ? 'true' : 'false'" :tabindex="cs === 4 ? 0 : -1" @click="cs = 4" @keydown="tabKeys($event)"><span class="np-tab-no" aria-hidden="true">05</span><span class="np-tab-title">Dinero en centavos enteros</span></button>
+<button type="button" class="np-tab" role="tab" id="case-tab-5" aria-controls="case-panel-5" aria-selected="false" tabindex="-1" :aria-selected="cs === 5 ? 'true' : 'false'" :tabindex="cs === 5 ? 0 : -1" @click="cs = 5" @keydown="tabKeys($event)"><span class="np-tab-no" aria-hidden="true">06</span><span class="np-tab-title">Palabras compactas</span></button>
+<button type="button" class="np-tab" role="tab" id="case-tab-6" aria-controls="case-panel-6" aria-selected="false" tabindex="-1" :aria-selected="cs === 6 ? 'true' : 'false'" :tabindex="cs === 6 ? 0 : -1" @click="cs = 6" @keydown="tabKeys($event)"><span class="np-tab-no" aria-hidden="true">07</span><span class="np-tab-title">Todas las escrituras</span></button>
+      </div>
+      <div class="np-folder-wrap">
+<div role="tabpanel" class="np-folder" id="case-panel-0" aria-labelledby="case-tab-0" v-show="cs === 0">
+  <p class="np-placard"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-pin"></use></svg><span>Desde São Paulo</span><code>pt-BR</code></p>
+  <h3>Pago y campos de precio</h3>
+  <p>Un comprador escribe 1.234,56 en tu campo de precio. normalizeInput mantiene válida la entrada parcial mientras escribe y te entrega el número al salir del campo.</p>
+  <figure class="np-code np-code-mini" id="code-1" data-lang="ts"><div class="np-code-bar"><span class="np-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="np-code-tab"><span class="np-code-badge" data-lang="ts" aria-hidden="true">TS</span>checkout.ts</span><button type="button" class="np-code-copy" aria-label="Copiar el código de checkout.ts" @click="copy($el)"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-copy"></use></svg><span v-text="copied === 'code-1' ? 'Copiado' : 'Copiar'">Copiar</span></button></div><pre class="shiki shiki-themes light-plus dark-plus" style="--shiki-light:#000000;--shiki-dark:#D4D4D4;--shiki-light-bg:#FFFFFF;--shiki-dark-bg:#1E1E1E" tabindex="0" aria-label="Código de checkout.ts"><code><span class="line"><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">normalizeInput</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"1.234,"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"pt-BR"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">).</span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">value</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"><span style="--shiki-light:#008000;--shiki-dark:#6A9955">// 1234</span></span></code></pre></figure>
+</div>
+<div role="tabpanel" class="np-folder" id="case-panel-1" aria-labelledby="case-tab-1" style="display:none" v-show="cs === 1">
+  <p class="np-placard"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-pin"></use></svg><span>Desde Berlín</span><code>de-DE</code></p>
+  <h3>CSV y exportaciones del banco</h3>
+  <p>Una exportación del banco trae 1.234,56 en una columna y 1,5 en la siguiente. createParser lee cada fila de una sola pasada, y detect() se ocupa de los archivos sin configuración regional.</p>
+  <figure class="np-code np-code-mini" id="code-2" data-lang="ts"><div class="np-code-bar"><span class="np-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="np-code-tab"><span class="np-code-badge" data-lang="ts" aria-hidden="true">TS</span>import.ts</span><button type="button" class="np-code-copy" aria-label="Copiar el código de import.ts" @click="copy($el)"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-copy"></use></svg><span v-text="copied === 'code-2' ? 'Copiado' : 'Copiar'">Copiar</span></button></div><pre class="shiki shiki-themes light-plus dark-plus" style="--shiki-light:#000000;--shiki-dark:#D4D4D4;--shiki-light-bg:#FFFFFF;--shiki-dark-bg:#1E1E1E" tabindex="0" aria-label="Código de import.ts"><code><span class="line"><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">createParser</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"de-DE"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">).</span><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">parse</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"1.234,56"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">);</span></span>
+<span class="line"><span style="--shiki-light:#008000;--shiki-dark:#6A9955">// 1234.56</span></span></code></pre></figure>
+</div>
+<div role="tabpanel" class="np-folder" id="case-panel-2" aria-labelledby="case-tab-2" style="display:none" v-show="cs === 2">
+  <p class="np-placard"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-pin"></use></svg><span>Desde Tokio</span><code>ja-JP</code></p>
+  <h3>Precios copiados y extraídos</h3>
+  <p>Los precios llegan con símbolos y códigos a cualquier lado. parseCurrency devuelve el monto y el código ISO, así sabes qué estás sumando.</p>
+  <figure class="np-code np-code-mini" id="code-3" data-lang="ts"><div class="np-code-bar"><span class="np-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="np-code-tab"><span class="np-code-badge" data-lang="ts" aria-hidden="true">TS</span>prices.ts</span><button type="button" class="np-code-copy" aria-label="Copiar el código de prices.ts" @click="copy($el)"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-copy"></use></svg><span v-text="copied === 'code-3' ? 'Copiado' : 'Copiar'">Copiar</span></button></div><pre class="shiki shiki-themes light-plus dark-plus" style="--shiki-light:#000000;--shiki-dark:#D4D4D4;--shiki-light-bg:#FFFFFF;--shiki-dark-bg:#1E1E1E" tabindex="0" aria-label="Código de prices.ts"><code><span class="line"><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">parseCurrency</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"￥1,235"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"ja-JP"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">).</span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">currency</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"><span style="--shiki-light:#008000;--shiki-dark:#6A9955">// "JPY"</span></span></code></pre></figure>
+</div>
+<div role="tabpanel" class="np-folder" id="case-panel-3" aria-labelledby="case-tab-3" style="display:none" v-show="cs === 3">
+  <p class="np-placard"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-pin"></use></svg><span>Desde Londres</span><code>en-GB</code></p>
+  <h3>Informes contables</h3>
+  <p>Los negativos entre paréntesis, con el menos al final o con el signo menos Unicode se leen como negativos, tal como los pensó el contador.</p>
+  <figure class="np-code np-code-mini" id="code-4" data-lang="ts"><div class="np-code-bar"><span class="np-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="np-code-tab"><span class="np-code-badge" data-lang="ts" aria-hidden="true">TS</span>ledger.ts</span><button type="button" class="np-code-copy" aria-label="Copiar el código de ledger.ts" @click="copy($el)"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-copy"></use></svg><span v-text="copied === 'code-4' ? 'Copiado' : 'Copiar'">Copiar</span></button></div><pre class="shiki shiki-themes light-plus dark-plus" style="--shiki-light:#000000;--shiki-dark:#D4D4D4;--shiki-light-bg:#FFFFFF;--shiki-dark-bg:#1E1E1E" tabindex="0" aria-label="Código de ledger.ts"><code><span class="line"><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">parse</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"(1,234.56)"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"en-GB"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">);</span></span>
+<span class="line"><span style="--shiki-light:#008000;--shiki-dark:#6A9955">// -1234.56</span></span></code></pre></figure>
+</div>
+<div role="tabpanel" class="np-folder" id="case-panel-4" aria-labelledby="case-tab-4" style="display:none" v-show="cs === 4">
+  <p class="np-placard"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-pin"></use></svg><span>Desde Bombay</span><code>en-IN</code></p>
+  <h3>Dinero en centavos enteros</h3>
+  <p>toMinorUnits desplaza los dígitos decimales como texto, así que 0,29 son 29 centavos y nunca 28.999999999999996. Incluye la agrupación lakh y crore.</p>
+  <figure class="np-code np-code-mini" id="code-5" data-lang="ts"><div class="np-code-bar"><span class="np-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="np-code-tab"><span class="np-code-badge" data-lang="ts" aria-hidden="true">TS</span>cents.ts</span><button type="button" class="np-code-copy" aria-label="Copiar el código de cents.ts" @click="copy($el)"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-copy"></use></svg><span v-text="copied === 'code-5' ? 'Copiado' : 'Copiar'">Copiar</span></button></div><pre class="shiki shiki-themes light-plus dark-plus" style="--shiki-light:#000000;--shiki-dark:#D4D4D4;--shiki-light-bg:#FFFFFF;--shiki-dark-bg:#1E1E1E" tabindex="0" aria-label="Código de cents.ts"><code><span class="line"><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">parseCurrency</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"₹19.99"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"en-IN"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, {</span></span>
+<span class="line"><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">  toMinorUnits:</span><span style="--shiki-light:#0000FF;--shiki-dark:#569CD6"> true</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">,</span></span>
+<span class="line"><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">}).</span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">amount</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"><span style="--shiki-light:#008000;--shiki-dark:#6A9955">// 1999</span></span></code></pre></figure>
+</div>
+<div role="tabpanel" class="np-folder" id="case-panel-5" aria-labelledby="case-tab-5" style="display:none" v-show="cs === 5">
+  <p class="np-placard"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-pin"></use></svg><span>Desde Nueva York</span><code>en-US</code></p>
+  <h3>Palabras compactas</h3>
+  <p>Los paneles muestran 1.5K y 2,5 Mio. en lugar de los números completos. parse lee las palabras compactas de la configuración regional, así 1.5K es 1500 y no 1.5.</p>
+  <figure class="np-code np-code-mini" id="code-6" data-lang="ts"><div class="np-code-bar"><span class="np-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="np-code-tab"><span class="np-code-badge" data-lang="ts" aria-hidden="true">TS</span>compact.ts</span><button type="button" class="np-code-copy" aria-label="Copiar el código de compact.ts" @click="copy($el)"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-copy"></use></svg><span v-text="copied === 'code-6' ? 'Copiado' : 'Copiar'">Copiar</span></button></div><pre class="shiki shiki-themes light-plus dark-plus" style="--shiki-light:#000000;--shiki-dark:#D4D4D4;--shiki-light-bg:#FFFFFF;--shiki-dark-bg:#1E1E1E" tabindex="0" aria-label="Código de compact.ts"><code><span class="line"><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">parse</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"1.5K"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"en-US"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">);  </span><span style="--shiki-light:#008000;--shiki-dark:#6A9955">// 1500</span></span>
+<span class="line"><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">parse</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"2,5 Mio."</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"de-DE"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">);  </span><span style="--shiki-light:#008000;--shiki-dark:#6A9955">// 2500000</span></span></code></pre></figure>
+</div>
+<div role="tabpanel" class="np-folder" id="case-panel-6" aria-labelledby="case-tab-6" style="display:none" v-show="cs === 6">
+  <p class="np-placard"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-pin"></use></svg><span>Desde El Cairo</span><code>ar-EG</code></p>
+  <h3>Todas las escrituras</h3>
+  <p>Los dígitos arabigoíndicos, persas, devanagari, bengalíes, tailandeses y de ancho completo se leen como los latinos, con sus propios separadores.</p>
+  <figure class="np-code np-code-mini" id="code-7" data-lang="ts"><div class="np-code-bar"><span class="np-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="np-code-tab"><span class="np-code-badge" data-lang="ts" aria-hidden="true">TS</span>digits.ts</span><button type="button" class="np-code-copy" aria-label="Copiar el código de digits.ts" @click="copy($el)"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-copy"></use></svg><span v-text="copied === 'code-7' ? 'Copiado' : 'Copiar'">Copiar</span></button></div><pre class="shiki shiki-themes light-plus dark-plus" style="--shiki-light:#000000;--shiki-dark:#D4D4D4;--shiki-light-bg:#FFFFFF;--shiki-dark-bg:#1E1E1E" tabindex="0" aria-label="Código de digits.ts"><code><span class="line"><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">parse</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"١٬٢٣٤٫٥٦"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"ar-EG"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">);</span></span>
+<span class="line"><span style="--shiki-light:#008000;--shiki-dark:#6A9955">// 1234.56</span></span></code></pre></figure>
+</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="channels" class="np-sec np-channels" aria-labelledby="api-title">
+  <div class="np-wrap">
+    <header class="np-shead" data-reveal>
+      <p class="np-plate"><span class="np-chan">CAN 5</span><span>Canales</span></p>
+      <h2 id="api-title">Nueve funciones, un canal para cada una</h2>
+      <p class="np-slede">Cada función recibe la configuración regional como argumento, así que un delegado de Berlín, Bombay y El Cairo pueden sentarse lado a lado. Sin estado global, sin nada que registrar.</p>
+    </header>
+    <div class="np-rack" data-reveal>
+      <div class="np-chan-list" role="tablist" aria-label="Funciones" aria-orientation="vertical">
+<button type="button" class="np-chan-btn" role="tab" id="api-tab-parse" aria-controls="api-panel-parse" aria-selected="true" tabindex="0" :aria-selected="api === 'parse' ? 'true' : 'false'" :tabindex="api === 'parse' ? 0 : -1" @click="api = 'parse'" @keydown="tabKeys($event)"><i class="np-led" aria-hidden="true"></i><code>parse</code><span>Lee un número escrito en una configuración regional. NaN si no es un número válido ahí.</span></button>
+<button type="button" class="np-chan-btn" role="tab" id="api-tab-try-parse" aria-controls="api-panel-try-parse" aria-selected="false" tabindex="-1" :aria-selected="api === 'try-parse' ? 'true' : 'false'" :tabindex="api === 'try-parse' ? 0 : -1" @click="api = 'try-parse'" @keydown="tabKeys($event)"><i class="np-led" aria-hidden="true"></i><code>tryParse</code><span>Como parse, pero explica por qué se rechazó un valor. Nunca lanza.</span></button>
+<button type="button" class="np-chan-btn" role="tab" id="api-tab-parse-currency" aria-controls="api-panel-parse-currency" aria-selected="false" tabindex="-1" :aria-selected="api === 'parse-currency' ? 'true' : 'false'" :tabindex="api === 'parse-currency' ? 0 : -1" @click="api = 'parse-currency'" @keydown="tabKeys($event)"><i class="np-led" aria-hidden="true"></i><code>parseCurrency</code><span>Monto, código ISO y símbolo de un precio, con centavos enteros exactos si se piden.</span></button>
+<button type="button" class="np-chan-btn" role="tab" id="api-tab-detect" aria-controls="api-panel-detect" aria-selected="false" tabindex="-1" :aria-selected="api === 'detect' ? 'true' : 'false'" :tabindex="api === 'detect' ? 0 : -1" @click="api = 'detect'" @keydown="tabKeys($event)"><i class="np-led" aria-hidden="true"></i><code>detect</code><span>Deduce el separador decimal de una cadena desconocida e indica cuando no puede estar seguro.</span></button>
+<button type="button" class="np-chan-btn" role="tab" id="api-tab-parse-column" aria-controls="api-panel-parse-column" aria-selected="false" tabindex="-1" :aria-selected="api === 'parse-column' ? 'true' : 'false'" :tabindex="api === 'parse-column' ? 0 : -1" @click="api = 'parse-column'" @keydown="tabKeys($event)"><i class="np-led" aria-hidden="true"></i><code>parseColumn</code><span>Lee una columna entera en un formato desconocido. Las celdas claras deciden por las ambiguas.</span></button>
+<button type="button" class="np-chan-btn" role="tab" id="api-tab-is-valid" aria-controls="api-panel-is-valid" aria-selected="false" tabindex="-1" :aria-selected="api === 'is-valid' ? 'true' : 'false'" :tabindex="api === 'is-valid' ? 0 : -1" @click="api = 'is-valid'" @keydown="tabKeys($event)"><i class="np-led" aria-hidden="true"></i><code>isValid</code><span>True cuando parse devolvería un número. Nunca lanza.</span></button>
+<button type="button" class="np-chan-btn" role="tab" id="api-tab-create-parser" aria-controls="api-panel-create-parser" aria-selected="false" tabindex="-1" :aria-selected="api === 'create-parser' ? 'true' : 'false'" :tabindex="api === 'create-parser' ? 0 : -1" @click="api = 'create-parser'" @keydown="tabKeys($event)"><i class="np-led" aria-hidden="true"></i><code>createParser</code><span>Resuelve una configuración regional una vez y obtén todas las funciones ya ligadas a ella.</span></button>
+<button type="button" class="np-chan-btn" role="tab" id="api-tab-normalize-input" aria-controls="api-panel-normalize-input" aria-selected="false" tabindex="-1" :aria-selected="api === 'normalize-input' ? 'true' : 'false'" :tabindex="api === 'normalize-input' ? 0 : -1" @click="api = 'normalize-input'" @keydown="tabKeys($event)"><i class="np-led" aria-hidden="true"></i><code>normalizeInput</code><span>Limpia un campo de formulario en cada pulsación y mantiene válidos los valores parciales.</span></button>
+<button type="button" class="np-chan-btn" role="tab" id="api-tab-get-locale-info" aria-controls="api-panel-get-locale-info" aria-selected="false" tabindex="-1" :aria-selected="api === 'get-locale-info' ? 'true' : 'false'" :tabindex="api === 'get-locale-info' ? 0 : -1" @click="api = 'get-locale-info'" @keydown="tabKeys($event)"><i class="np-led" aria-hidden="true"></i><code>getLocaleInfo</code><span>Los símbolos que numberparrot usa para una configuración regional, directo de Intl.</span></button>
+<button type="button" class="np-chan-btn" role="tab" id="api-tab-number-parse-error" aria-controls="api-panel-number-parse-error" aria-selected="false" tabindex="-1" :aria-selected="api === 'number-parse-error' ? 'true' : 'false'" :tabindex="api === 'number-parse-error' ? 0 : -1" @click="api = 'number-parse-error'" @keydown="tabKeys($event)"><i class="np-led" aria-hidden="true"></i><code>NumberParseError</code><span>Se lanza en modo estricto, con un código legible por máquina.</span></button>
+      </div>
+      <div class="np-lcd">
+<div role="tabpanel" id="api-panel-parse" aria-labelledby="api-tab-parse" v-show="api === 'parse'">
+<p class="np-sig"><code>parse(input, locale?, options?): number</code></p>
+<figure class="np-code" id="code-8" data-lang="ts"><div class="np-code-bar"><span class="np-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="np-code-tab"><span class="np-code-badge" data-lang="ts" aria-hidden="true">TS</span>parse.ts</span><button type="button" class="np-code-copy" aria-label="Copiar el código de parse.ts" @click="copy($el)"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-copy"></use></svg><span v-text="copied === 'code-8' ? 'Copiado' : 'Copiar'">Copiar</span></button></div><pre class="shiki shiki-themes light-plus dark-plus" style="--shiki-light:#000000;--shiki-dark:#D4D4D4;--shiki-light-bg:#FFFFFF;--shiki-dark-bg:#1E1E1E" tabindex="0" aria-label="Código de parse.ts"><code><span class="line"><span style="--shiki-light:#AF00DB;--shiki-dark:#C586C0">import</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> { </span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">parse</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> } </span><span style="--shiki-light:#AF00DB;--shiki-dark:#C586C0">from</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178"> "numberparrot"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">parse</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"1.234,56"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"pt-BR"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">);      </span><span style="--shiki-light:#008000;--shiki-dark:#6A9955">// 1234.56</span></span>
+<span class="line"><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">parse</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"1'234.56"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"de-CH"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">);      </span><span style="--shiki-light:#008000;--shiki-dark:#6A9955">// 1234.56</span></span>
+<span class="line"><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">parse</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"12,34,567.89"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"en-IN"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">);  </span><span style="--shiki-light:#008000;--shiki-dark:#6A9955">// 1234567.89</span></span>
+<span class="line"><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">parse</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"(1.234,56)"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"de-DE"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">);    </span><span style="--shiki-light:#008000;--shiki-dark:#6A9955">// -1234.56</span></span>
+<span class="line"><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">parse</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"15%"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"en-US"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">);           </span><span style="--shiki-light:#008000;--shiki-dark:#6A9955">// 0.15</span></span>
+<span class="line"><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">parse</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"1.234,56"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"en-US"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">);      </span><span style="--shiki-light:#008000;--shiki-dark:#6A9955">// NaN, no es un número en-US</span></span></code></pre><div class="np-code-status" aria-hidden="true"><span><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>numberparrot</span><span>TypeScript</span><span>UTF-8</span><span>8 líneas</span></div></figure>
+<p class="np-api-more"><a href="api.html#parse">parse en la referencia de la API</a></p>
+</div>
+<div role="tabpanel" id="api-panel-try-parse" aria-labelledby="api-tab-try-parse" style="display:none" v-show="api === 'try-parse'">
+<p class="np-sig"><code>tryParse(input, locale?, options?): ParseResult</code></p>
+<figure class="np-code" id="code-9" data-lang="ts"><div class="np-code-bar"><span class="np-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="np-code-tab"><span class="np-code-badge" data-lang="ts" aria-hidden="true">TS</span>tryParse.ts</span><button type="button" class="np-code-copy" aria-label="Copiar el código de tryParse.ts" @click="copy($el)"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-copy"></use></svg><span v-text="copied === 'code-9' ? 'Copiado' : 'Copiar'">Copiar</span></button></div><pre class="shiki shiki-themes light-plus dark-plus" style="--shiki-light:#000000;--shiki-dark:#D4D4D4;--shiki-light-bg:#FFFFFF;--shiki-dark-bg:#1E1E1E" tabindex="0" aria-label="Código de tryParse.ts"><code><span class="line"><span style="--shiki-light:#AF00DB;--shiki-dark:#C586C0">import</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> { </span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">tryParse</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> } </span><span style="--shiki-light:#AF00DB;--shiki-dark:#C586C0">from</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178"> "numberparrot"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">tryParse</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"1.234,56"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"pt-BR"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">);</span></span>
+<span class="line"><span style="--shiki-light:#008000;--shiki-dark:#6A9955">// { ok: true, value: 1234.56, code: null, message: null }</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">tryParse</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"1,23"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"en-US"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">);</span></span>
+<span class="line"><span style="--shiki-light:#008000;--shiki-dark:#6A9955">// { ok: false, value: NaN, code: "INVALID_GROUPING",</span></span>
+<span class="line"><span style="--shiki-light:#008000;--shiki-dark:#6A9955">//   message: "Group separators are in the wrong places" }</span></span></code></pre><div class="np-code-status" aria-hidden="true"><span><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>numberparrot</span><span>TypeScript</span><span>UTF-8</span><span>8 líneas</span></div></figure>
+<p class="np-api-more"><a href="api.html#tryparse">tryParse en la referencia de la API</a></p>
+</div>
+<div role="tabpanel" id="api-panel-parse-currency" aria-labelledby="api-tab-parse-currency" style="display:none" v-show="api === 'parse-currency'">
+<p class="np-sig"><code>parseCurrency(input, locale?, options?): CurrencyResult</code></p>
+<figure class="np-code" id="code-10" data-lang="ts"><div class="np-code-bar"><span class="np-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="np-code-tab"><span class="np-code-badge" data-lang="ts" aria-hidden="true">TS</span>parseCurrency.ts</span><button type="button" class="np-code-copy" aria-label="Copiar el código de parseCurrency.ts" @click="copy($el)"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-copy"></use></svg><span v-text="copied === 'code-10' ? 'Copiado' : 'Copiar'">Copiar</span></button></div><pre class="shiki shiki-themes light-plus dark-plus" style="--shiki-light:#000000;--shiki-dark:#D4D4D4;--shiki-light-bg:#FFFFFF;--shiki-dark-bg:#1E1E1E" tabindex="0" aria-label="Código de parseCurrency.ts"><code><span class="line"><span style="--shiki-light:#AF00DB;--shiki-dark:#C586C0">import</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> { </span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">parseCurrency</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> } </span><span style="--shiki-light:#AF00DB;--shiki-dark:#C586C0">from</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178"> "numberparrot"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">parseCurrency</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"R$ 1.234,56"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"pt-BR"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">);</span></span>
+<span class="line"><span style="--shiki-light:#008000;--shiki-dark:#6A9955">// { amount: 1234.56, currency: "BRL", symbol: "R$", fractionDigits: 2 }</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">parseCurrency</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"1 234,56 €"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"fr-FR"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">).</span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">currency</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">;  </span><span style="--shiki-light:#008000;--shiki-dark:#6A9955">// "EUR"</span></span>
+<span class="line"><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">parseCurrency</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"($1,234.56)"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"en-US"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">).</span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">amount</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">;   </span><span style="--shiki-light:#008000;--shiki-dark:#6A9955">// -1234.56</span></span>
+<span class="line"><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">parseCurrency</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"R$ 19,99"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"pt-BR"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, { </span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">toMinorUnits:</span><span style="--shiki-light:#0000FF;--shiki-dark:#569CD6"> true</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> }).</span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">amount</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">; </span><span style="--shiki-light:#008000;--shiki-dark:#6A9955">// 1999</span></span></code></pre><div class="np-code-status" aria-hidden="true"><span><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>numberparrot</span><span>TypeScript</span><span>UTF-8</span><span>8 líneas</span></div></figure>
+<p class="np-api-more"><a href="api.html#parsecurrency">parseCurrency en la referencia de la API</a></p>
+</div>
+<div role="tabpanel" id="api-panel-detect" aria-labelledby="api-tab-detect" style="display:none" v-show="api === 'detect'">
+<p class="np-sig"><code>detect(input, candidates?): DetectResult</code></p>
+<figure class="np-code" id="code-11" data-lang="ts"><div class="np-code-bar"><span class="np-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="np-code-tab"><span class="np-code-badge" data-lang="ts" aria-hidden="true">TS</span>detect.ts</span><button type="button" class="np-code-copy" aria-label="Copiar el código de detect.ts" @click="copy($el)"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-copy"></use></svg><span v-text="copied === 'code-11' ? 'Copiado' : 'Copiar'">Copiar</span></button></div><pre class="shiki shiki-themes light-plus dark-plus" style="--shiki-light:#000000;--shiki-dark:#D4D4D4;--shiki-light-bg:#FFFFFF;--shiki-dark-bg:#1E1E1E" tabindex="0" aria-label="Código de detect.ts"><code><span class="line"><span style="--shiki-light:#AF00DB;--shiki-dark:#C586C0">import</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> { </span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">detect</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> } </span><span style="--shiki-light:#AF00DB;--shiki-dark:#C586C0">from</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178"> "numberparrot"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">detect</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"1.234,56"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">);</span></span>
+<span class="line"><span style="--shiki-light:#008000;--shiki-dark:#6A9955">// { value: 1234.56, decimal: ",", group: ".", ambiguous: false, confidence: 0.95, ... }</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">detect</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"1,234"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">);</span></span>
+<span class="line"><span style="--shiki-light:#008000;--shiki-dark:#6A9955">// { value: 1234, ambiguous: true, confidence: 0.5, alternatives: [1234, 1.234], ... }</span></span></code></pre><div class="np-code-status" aria-hidden="true"><span><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>numberparrot</span><span>TypeScript</span><span>UTF-8</span><span>7 líneas</span></div></figure>
+<p class="np-api-more"><a href="api.html#detect">detect en la referencia de la API</a></p>
+</div>
+<div role="tabpanel" id="api-panel-parse-column" aria-labelledby="api-tab-parse-column" style="display:none" v-show="api === 'parse-column'">
+<p class="np-sig"><code>parseColumn(values, candidates?): ColumnResult</code></p>
+<figure class="np-code" id="code-12" data-lang="ts"><div class="np-code-bar"><span class="np-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="np-code-tab"><span class="np-code-badge" data-lang="ts" aria-hidden="true">TS</span>parseColumn.ts</span><button type="button" class="np-code-copy" aria-label="Copiar el código de parseColumn.ts" @click="copy($el)"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-copy"></use></svg><span v-text="copied === 'code-12' ? 'Copiado' : 'Copiar'">Copiar</span></button></div><pre class="shiki shiki-themes light-plus dark-plus" style="--shiki-light:#000000;--shiki-dark:#D4D4D4;--shiki-light-bg:#FFFFFF;--shiki-dark-bg:#1E1E1E" tabindex="0" aria-label="Código de parseColumn.ts"><code><span class="line"><span style="--shiki-light:#AF00DB;--shiki-dark:#C586C0">import</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> { </span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">parseColumn</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> } </span><span style="--shiki-light:#AF00DB;--shiki-dark:#C586C0">from</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178"> "numberparrot"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">parseColumn</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">([</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"1,234"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"12,5"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"1.000,00"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">]);</span></span>
+<span class="line"><span style="--shiki-light:#008000;--shiki-dark:#6A9955">// { values: [1.234, 12.5, 1000], locale: "pt-BR", decimal: ",",</span></span>
+<span class="line"><span style="--shiki-light:#008000;--shiki-dark:#6A9955">//   ambiguous: false, confidence: 0.93, invalid: [], reason: ... }</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">parseColumn</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">([</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"1,5"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"2,25"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"3.75"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">]).</span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">invalid</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">; </span><span style="--shiki-light:#008000;--shiki-dark:#6A9955">// [2]: la que desentona</span></span></code></pre><div class="np-code-status" aria-hidden="true"><span><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>numberparrot</span><span>TypeScript</span><span>UTF-8</span><span>7 líneas</span></div></figure>
+<p class="np-api-more"><a href="api.html#parsecolumn">parseColumn en la referencia de la API</a></p>
+</div>
+<div role="tabpanel" id="api-panel-is-valid" aria-labelledby="api-tab-is-valid" style="display:none" v-show="api === 'is-valid'">
+<p class="np-sig"><code>isValid(input, locale?, options?): boolean</code></p>
+<figure class="np-code" id="code-13" data-lang="ts"><div class="np-code-bar"><span class="np-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="np-code-tab"><span class="np-code-badge" data-lang="ts" aria-hidden="true">TS</span>isValid.ts</span><button type="button" class="np-code-copy" aria-label="Copiar el código de isValid.ts" @click="copy($el)"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-copy"></use></svg><span v-text="copied === 'code-13' ? 'Copiado' : 'Copiar'">Copiar</span></button></div><pre class="shiki shiki-themes light-plus dark-plus" style="--shiki-light:#000000;--shiki-dark:#D4D4D4;--shiki-light-bg:#FFFFFF;--shiki-dark-bg:#1E1E1E" tabindex="0" aria-label="Código de isValid.ts"><code><span class="line"><span style="--shiki-light:#AF00DB;--shiki-dark:#C586C0">import</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> { </span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">isValid</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> } </span><span style="--shiki-light:#AF00DB;--shiki-dark:#C586C0">from</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178"> "numberparrot"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">isValid</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"1.234,56"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"pt-BR"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">);                 </span><span style="--shiki-light:#008000;--shiki-dark:#6A9955">// true</span></span>
+<span class="line"><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">isValid</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"1,23"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"en-US"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">);                     </span><span style="--shiki-light:#008000;--shiki-dark:#6A9955">// false, grupo mal colocado</span></span>
+<span class="line"><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">isValid</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"1,23"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"en-US"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, { </span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">strict:</span><span style="--shiki-light:#0000FF;--shiki-dark:#569CD6"> true</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> });   </span><span style="--shiki-light:#008000;--shiki-dark:#6A9955">// false, sin excepción</span></span></code></pre><div class="np-code-status" aria-hidden="true"><span><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>numberparrot</span><span>TypeScript</span><span>UTF-8</span><span>5 líneas</span></div></figure>
+<p class="np-api-more"><a href="api.html#isvalid">isValid en la referencia de la API</a></p>
+</div>
+<div role="tabpanel" id="api-panel-create-parser" aria-labelledby="api-tab-create-parser" style="display:none" v-show="api === 'create-parser'">
+<p class="np-sig"><code>createParser(locale?, options?): Parser</code></p>
+<figure class="np-code" id="code-14" data-lang="ts"><div class="np-code-bar"><span class="np-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="np-code-tab"><span class="np-code-badge" data-lang="ts" aria-hidden="true">TS</span>createParser.ts</span><button type="button" class="np-code-copy" aria-label="Copiar el código de createParser.ts" @click="copy($el)"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-copy"></use></svg><span v-text="copied === 'code-14' ? 'Copiado' : 'Copiar'">Copiar</span></button></div><pre class="shiki shiki-themes light-plus dark-plus" style="--shiki-light:#000000;--shiki-dark:#D4D4D4;--shiki-light-bg:#FFFFFF;--shiki-dark-bg:#1E1E1E" tabindex="0" aria-label="Código de createParser.ts"><code><span class="line"><span style="--shiki-light:#AF00DB;--shiki-dark:#C586C0">import</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> { </span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">createParser</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> } </span><span style="--shiki-light:#AF00DB;--shiki-dark:#C586C0">from</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178"> "numberparrot"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#0000FF;--shiki-dark:#569CD6">const</span><span style="--shiki-light:#0070C1;--shiki-dark:#4FC1FF"> brl</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> = </span><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">createParser</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"pt-BR"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">);</span></span>
+<span class="line"><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">[</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"1.234,56"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"R$ 10,00"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"(5,25)"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">].</span><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">map</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">brl</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">parse</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">); </span><span style="--shiki-light:#008000;--shiki-dark:#6A9955">// [1234.56, 10, -5.25]</span></span>
+<span class="line"><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">brl</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">info</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">decimal</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">; </span><span style="--shiki-light:#008000;--shiki-dark:#6A9955">// ","</span></span></code></pre><div class="np-code-status" aria-hidden="true"><span><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>numberparrot</span><span>TypeScript</span><span>UTF-8</span><span>5 líneas</span></div></figure>
+<p class="np-api-more"><a href="api.html#createparser">createParser en la referencia de la API</a></p>
+</div>
+<div role="tabpanel" id="api-panel-normalize-input" aria-labelledby="api-tab-normalize-input" style="display:none" v-show="api === 'normalize-input'">
+<p class="np-sig"><code>normalizeInput(value, locale?, options?): InputState</code></p>
+<figure class="np-code" id="code-15" data-lang="ts"><div class="np-code-bar"><span class="np-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="np-code-tab"><span class="np-code-badge" data-lang="ts" aria-hidden="true">TS</span>normalizeInput.ts</span><button type="button" class="np-code-copy" aria-label="Copiar el código de normalizeInput.ts" @click="copy($el)"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-copy"></use></svg><span v-text="copied === 'code-15' ? 'Copiado' : 'Copiar'">Copiar</span></button></div><pre class="shiki shiki-themes light-plus dark-plus" style="--shiki-light:#000000;--shiki-dark:#D4D4D4;--shiki-light-bg:#FFFFFF;--shiki-dark-bg:#1E1E1E" tabindex="0" aria-label="Código de normalizeInput.ts"><code><span class="line"><span style="--shiki-light:#AF00DB;--shiki-dark:#C586C0">import</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> { </span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">normalizeInput</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> } </span><span style="--shiki-light:#AF00DB;--shiki-dark:#C586C0">from</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178"> "numberparrot"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">normalizeInput</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"1.234,"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"pt-BR"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">);</span></span>
+<span class="line"><span style="--shiki-light:#008000;--shiki-dark:#6A9955">// { text: "1.234,", value: 1234, valid: true, complete: false }</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">normalizeInput</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"١٢٫٥"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"ar-EG"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">);</span></span>
+<span class="line"><span style="--shiki-light:#008000;--shiki-dark:#6A9955">// { text: "12٫5", value: 12.5, valid: true, complete: true }</span></span></code></pre><div class="np-code-status" aria-hidden="true"><span><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>numberparrot</span><span>TypeScript</span><span>UTF-8</span><span>7 líneas</span></div></figure>
+<p class="np-api-more"><a href="api.html#normalizeinput">normalizeInput en la referencia de la API</a></p>
+</div>
+<div role="tabpanel" id="api-panel-get-locale-info" aria-labelledby="api-tab-get-locale-info" style="display:none" v-show="api === 'get-locale-info'">
+<p class="np-sig"><code>getLocaleInfo(locale?): LocaleInfo</code></p>
+<figure class="np-code" id="code-16" data-lang="ts"><div class="np-code-bar"><span class="np-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="np-code-tab"><span class="np-code-badge" data-lang="ts" aria-hidden="true">TS</span>getLocaleInfo.ts</span><button type="button" class="np-code-copy" aria-label="Copiar el código de getLocaleInfo.ts" @click="copy($el)"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-copy"></use></svg><span v-text="copied === 'code-16' ? 'Copiado' : 'Copiar'">Copiar</span></button></div><pre class="shiki shiki-themes light-plus dark-plus" style="--shiki-light:#000000;--shiki-dark:#D4D4D4;--shiki-light-bg:#FFFFFF;--shiki-dark-bg:#1E1E1E" tabindex="0" aria-label="Código de getLocaleInfo.ts"><code><span class="line"><span style="--shiki-light:#AF00DB;--shiki-dark:#C586C0">import</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> { </span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">getLocaleInfo</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> } </span><span style="--shiki-light:#AF00DB;--shiki-dark:#C586C0">from</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178"> "numberparrot"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">getLocaleInfo</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"de-CH"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">);</span></span>
+<span class="line"><span style="--shiki-light:#008000;--shiki-dark:#6A9955">// { locale: "de-CH", decimal: ".", group: "'", minusSign: "-",</span></span>
+<span class="line"><span style="--shiki-light:#008000;--shiki-dark:#6A9955">//   percentSign: "%", exponent: "E", digits: "0123456789", numberingSystem: "latn" }</span></span></code></pre><div class="np-code-status" aria-hidden="true"><span><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>numberparrot</span><span>TypeScript</span><span>UTF-8</span><span>5 líneas</span></div></figure>
+<p class="np-api-more"><a href="api.html#getlocaleinfo">getLocaleInfo en la referencia de la API</a></p>
+</div>
+<div role="tabpanel" id="api-panel-number-parse-error" aria-labelledby="api-tab-number-parse-error" style="display:none" v-show="api === 'number-parse-error'">
+<p class="np-sig"><code>class NumberParseError extends Error</code></p>
+<figure class="np-code" id="code-17" data-lang="ts"><div class="np-code-bar"><span class="np-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="np-code-tab"><span class="np-code-badge" data-lang="ts" aria-hidden="true">TS</span>NumberParseError.ts</span><button type="button" class="np-code-copy" aria-label="Copiar el código de NumberParseError.ts" @click="copy($el)"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-copy"></use></svg><span v-text="copied === 'code-17' ? 'Copiado' : 'Copiar'">Copiar</span></button></div><pre class="shiki shiki-themes light-plus dark-plus" style="--shiki-light:#000000;--shiki-dark:#D4D4D4;--shiki-light-bg:#FFFFFF;--shiki-dark-bg:#1E1E1E" tabindex="0" aria-label="Código de NumberParseError.ts"><code><span class="line"><span style="--shiki-light:#AF00DB;--shiki-dark:#C586C0">import</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> { </span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">parse</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">NumberParseError</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> } </span><span style="--shiki-light:#AF00DB;--shiki-dark:#C586C0">from</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178"> "numberparrot"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#AF00DB;--shiki-dark:#C586C0">try</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> {</span></span>
+<span class="line"><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">  parse</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"1,23"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">"en-US"</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, { </span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">strict:</span><span style="--shiki-light:#0000FF;--shiki-dark:#569CD6"> true</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> });</span></span>
+<span class="line"><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">} </span><span style="--shiki-light:#AF00DB;--shiki-dark:#C586C0">catch</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> (</span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">error</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">) {</span></span>
+<span class="line"><span style="--shiki-light:#AF00DB;--shiki-dark:#C586C0">  if</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> (</span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">error</span><span style="--shiki-light:#0000FF;--shiki-dark:#569CD6"> instanceof</span><span style="--shiki-light:#267F99;--shiki-dark:#4EC9B0"> NumberParseError</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">) </span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">console</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">log</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">error</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">code</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">); </span><span style="--shiki-light:#008000;--shiki-dark:#6A9955">// "INVALID_GROUPING"</span></span>
+<span class="line"><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">}</span></span></code></pre><div class="np-code-status" aria-hidden="true"><span><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>numberparrot</span><span>TypeScript</span><span>UTF-8</span><span>7 líneas</span></div></figure>
+<p class="np-api-more"><a href="api.html#numberparseerror">NumberParseError en la referencia de la API</a></p>
+</div>
+      </div>
+    </div>
+    <div class="np-install-row" data-reveal>
+      <div><h3>Instalación</h3><p>Node.js 18+, Deno, Bun y todos los navegadores modernos. ESM, CommonJS y tipos de TypeScript, cerca de 7 kB comprimido.</p></div>
+      <div class="np-install-tabs"><div class="np-pms" role="tablist" aria-label="Gestor de paquetes"><button type="button" role="tab" class="np-pm" id="pm-1-npm" aria-controls="pm-1-npm-panel" aria-selected="true" tabindex="0" :aria-selected="pm === 'npm' ? 'true' : 'false'" :tabindex="pm === 'npm' ? 0 : -1" @click="pm = 'npm'" @keydown="tabKeys($event)">npm</button><button type="button" role="tab" class="np-pm" id="pm-1-pnpm" aria-controls="pm-1-pnpm-panel" aria-selected="false" tabindex="-1" :aria-selected="pm === 'pnpm' ? 'true' : 'false'" :tabindex="pm === 'pnpm' ? 0 : -1" @click="pm = 'pnpm'" @keydown="tabKeys($event)">pnpm</button><button type="button" role="tab" class="np-pm" id="pm-1-yarn" aria-controls="pm-1-yarn-panel" aria-selected="false" tabindex="-1" :aria-selected="pm === 'yarn' ? 'true' : 'false'" :tabindex="pm === 'yarn' ? 0 : -1" @click="pm = 'yarn'" @keydown="tabKeys($event)">yarn</button><button type="button" role="tab" class="np-pm" id="pm-1-bun" aria-controls="pm-1-bun-panel" aria-selected="false" tabindex="-1" :aria-selected="pm === 'bun' ? 'true' : 'false'" :tabindex="pm === 'bun' ? 0 : -1" @click="pm = 'bun'" @keydown="tabKeys($event)">bun</button></div>
+<div role="tabpanel" id="pm-1-npm-panel" aria-labelledby="pm-1-npm" v-show="pm === 'npm'">
+<figure class="np-code np-code-mini" id="code-18" data-lang="sh"><div class="np-code-bar"><span class="np-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="np-code-tab"><span class="np-code-badge" data-lang="sh" aria-hidden="true">$_</span>Terminal</span><button type="button" class="np-code-copy" aria-label="Copiar el código de Terminal" @click="copy($el)"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-copy"></use></svg><span v-text="copied === 'code-18' ? 'Copiado' : 'Copiar'">Copiar</span></button></div><pre class="shiki shiki-themes light-plus dark-plus" style="--shiki-light:#000000;--shiki-dark:#D4D4D4;--shiki-light-bg:#FFFFFF;--shiki-dark-bg:#1E1E1E" tabindex="0" aria-label="Código de Terminal"><code><span class="line"><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">npm</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178"> install</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178"> numberparrot</span></span></code></pre></figure>
+</div>
+<div role="tabpanel" id="pm-1-pnpm-panel" aria-labelledby="pm-1-pnpm" style="display:none" v-show="pm === 'pnpm'">
+<figure class="np-code np-code-mini" id="code-19" data-lang="sh"><div class="np-code-bar"><span class="np-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="np-code-tab"><span class="np-code-badge" data-lang="sh" aria-hidden="true">$_</span>Terminal</span><button type="button" class="np-code-copy" aria-label="Copiar el código de Terminal" @click="copy($el)"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-copy"></use></svg><span v-text="copied === 'code-19' ? 'Copiado' : 'Copiar'">Copiar</span></button></div><pre class="shiki shiki-themes light-plus dark-plus" style="--shiki-light:#000000;--shiki-dark:#D4D4D4;--shiki-light-bg:#FFFFFF;--shiki-dark-bg:#1E1E1E" tabindex="0" aria-label="Código de Terminal"><code><span class="line"><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">pnpm</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178"> add</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178"> numberparrot</span></span></code></pre></figure>
+</div>
+<div role="tabpanel" id="pm-1-yarn-panel" aria-labelledby="pm-1-yarn" style="display:none" v-show="pm === 'yarn'">
+<figure class="np-code np-code-mini" id="code-20" data-lang="sh"><div class="np-code-bar"><span class="np-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="np-code-tab"><span class="np-code-badge" data-lang="sh" aria-hidden="true">$_</span>Terminal</span><button type="button" class="np-code-copy" aria-label="Copiar el código de Terminal" @click="copy($el)"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-copy"></use></svg><span v-text="copied === 'code-20' ? 'Copiado' : 'Copiar'">Copiar</span></button></div><pre class="shiki shiki-themes light-plus dark-plus" style="--shiki-light:#000000;--shiki-dark:#D4D4D4;--shiki-light-bg:#FFFFFF;--shiki-dark-bg:#1E1E1E" tabindex="0" aria-label="Código de Terminal"><code><span class="line"><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">yarn</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178"> add</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178"> numberparrot</span></span></code></pre></figure>
+</div>
+<div role="tabpanel" id="pm-1-bun-panel" aria-labelledby="pm-1-bun" style="display:none" v-show="pm === 'bun'">
+<figure class="np-code np-code-mini" id="code-21" data-lang="sh"><div class="np-code-bar"><span class="np-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="np-code-tab"><span class="np-code-badge" data-lang="sh" aria-hidden="true">$_</span>Terminal</span><button type="button" class="np-code-copy" aria-label="Copiar el código de Terminal" @click="copy($el)"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-copy"></use></svg><span v-text="copied === 'code-21' ? 'Copiado' : 'Copiar'">Copiar</span></button></div><pre class="shiki shiki-themes light-plus dark-plus" style="--shiki-light:#000000;--shiki-dark:#D4D4D4;--shiki-light-bg:#FFFFFF;--shiki-dark-bg:#1E1E1E" tabindex="0" aria-label="Código de Terminal"><code><span class="line"><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">bun</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178"> add</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178"> numberparrot</span></span></code></pre></figure>
+</div>
+</div>
+    </div>
+  </div>
+</section>
+
+<section id="documents" class="np-sec np-documents" aria-labelledby="docs-title">
+  <div class="np-wrap">
+    <header class="np-shead" data-reveal>
+      <p class="np-plate"><span class="np-chan">CAN 6</span><span>Documentos</span></p>
+      <h2 id="docs-title">Ponencias para los problemas de siempre</h2>
+      <p class="np-slede">5 guías cortas. Cada una muestra el enfoque habitual, por qué falla y qué hacer en su lugar.</p>
+    </header>
+<div class="np-docs">
+<a class="np-doccard" href="parsefloat-comma-decimal-separator.html" data-reveal>
+  <span class="np-doccard-no" aria-hidden="true">Doc 01</span>
+  <span class="np-doccard-route" aria-hidden="true"><span dir="auto">1,5</span><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-arrow"></use></svg><span>1.5</span></span>
+  <strong class="np-doccard-title">Por qué parseFloat lee mal los decimales con coma</strong>
+  <span class="np-doccard-text">Por qué parseFloat devuelve 1.234 para 1.234,56, y la solución.</span>
+</a>
+<a class="np-doccard" href="parse-localized-number-javascript.html" data-reveal>
+  <span class="np-doccard-no" aria-hidden="true">Doc 02</span>
+  <span class="np-doccard-route" aria-hidden="true"><span dir="auto">1 234,56</span><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-arrow"></use></svg><span>1234.56</span></span>
+  <strong class="np-doccard-title">Leer números de vuelta desde Intl.NumberFormat</strong>
+  <span class="np-doccard-text">Lee de vuelta lo que escriben toLocaleString e Intl.NumberFormat.</span>
+</a>
+<a class="np-doccard" href="parse-currency-string-javascript.html" data-reveal>
+  <span class="np-doccard-no" aria-hidden="true">Doc 03</span>
+  <span class="np-doccard-route" aria-hidden="true"><span dir="auto">R$ 10,00</span><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-arrow"></use></svg><span>10 BRL</span></span>
+  <strong class="np-doccard-title">Cadenas de moneda y centavos exactos</strong>
+  <span class="np-doccard-text">Monto y código ISO a partir de cadenas como R$ 1.234,56, € y ₹.</span>
+</a>
+<a class="np-doccard" href="arabic-digits-to-number-javascript.html" data-reveal>
+  <span class="np-doccard-no" aria-hidden="true">Doc 04</span>
+  <span class="np-doccard-route" aria-hidden="true"><span dir="auto">١٢٣٫٤</span><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-arrow"></use></svg><span>123.4</span></span>
+  <strong class="np-doccard-title">Dígitos árabes, persas y de otras escrituras</strong>
+  <span class="np-doccard-text">١٬٢٣٤٫٥٦ y ۱۲۳٫۴۵ a números reales.</span>
+</a>
+<a class="np-doccard" href="compact-number-abbreviations-javascript.html" data-reveal>
+  <span class="np-doccard-no" aria-hidden="true">Doc 05</span>
+  <span class="np-doccard-route" aria-hidden="true"><span dir="auto">1.5K</span><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-arrow"></use></svg><span>1500</span></span>
+  <strong class="np-doccard-title">Interpreta 1.5K, 2.5M y 1,5 Mio. en JavaScript</strong>
+  <span class="np-doccard-text">1.5K, 2,5 Mio. y 3億 a números reales, en todas las configuraciones regionales.</span>
+</a>
+<a class="np-doccard np-doccard-ref" href="api.html" data-reveal>
+  <span class="np-doccard-no" aria-hidden="true">Referencia</span>
+  <span class="np-doccard-route" aria-hidden="true"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-braces"></use></svg></span>
+  <strong class="np-doccard-title">Referencia de la API</strong>
+  <span class="np-doccard-text">Cada función, opción y código de error.</span>
+</a>
+</div>
+  </div>
+</section>
+
+<section id="qa" class="np-sec np-faq" aria-labelledby="faq-title">
+  <div class="np-wrap np-faq-grid">
+    <div>
+      <header class="np-shead" data-reveal>
+      <p class="np-plate"><span class="np-chan">CAN 7</span><span>Preguntas y respuestas</span></p>
+      <h2 id="faq-title">Preguntas desde la sala</h2>
+      
+    </header>
+      <span class="np-pico np-faq-pico" aria-hidden="true"><svg class="np-pico-base" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" aria-hidden="true" focusable="false">
+  <g>
+    <path d="M150 318 L104 392 L146 384 L178 336 Z" fill="#F25C54"/>
+    <path d="M178 330 L162 398 L204 378 L206 334 Z" fill="#2FBF71"/>
+    <path d="M184 34 C172 4 206 -2 214 24 C218 40 214 58 208 74 Z" fill="#F25C54"/>
+    <path d="M214 60 C222 24 258 30 248 58 C242 72 230 80 218 86 Z" fill="#F25C54"/>
+    <path d="M178 70 C150 46 132 74 152 90 C162 98 176 100 188 98 Z" fill="#F25C54"/>
+    <ellipse cx="190" cy="248" rx="96" ry="116" fill="#2FBF71"/>
+    <circle cx="214" cy="146" r="82" fill="#2FBF71"/>
+    <ellipse cx="214" cy="270" rx="56" ry="76" fill="#FFC83D"/>
+    <path d="M118 196 C92 262 112 322 152 350 C186 316 196 262 184 214 C168 188 138 182 118 196 Z" fill="#F25C54"/>
+    <path d="M128 236 C140 264 150 290 152 322" fill="none" stroke="#FFC83D" stroke-width="9" stroke-linecap="round"/>
+    <path d="M150 220 C162 248 168 274 166 300" fill="none" stroke="#FFC83D" stroke-width="9" stroke-linecap="round"/>
+    <ellipse cx="246" cy="136" rx="44" ry="42" fill="#FFFFFF"/>
+    <g class="np-pupil"><circle cx="250" cy="130" r="17" fill="#1D2B3A"/><circle cx="256" cy="123" r="6" fill="#FFFFFF"/></g>
+    <path d="M282 112 C336 104 352 150 334 196 C324 172 306 162 284 164 Z" fill="#FFC83D"/>
+    <path d="M284 164 C304 162 320 172 326 190 C306 196 290 192 278 180 Z" fill="#1D2B3A"/>
+    <path d="M176 352 C176 368 168 376 160 380 M214 352 C214 368 222 376 230 380" fill="none" stroke="#1D2B3A" stroke-width="10" stroke-linecap="round"/>
+  </g><g class="np-headset">
+    <path d="M178 134 C146 40 270 14 266 96" fill="none" stroke="var(--c-headset)" stroke-width="13" stroke-linecap="round"/>
+    <path d="M178 134 C150 52 262 26 262 92" fill="none" stroke="var(--c-lime)" stroke-width="2.5" stroke-linecap="round" opacity=".85"/>
+    <ellipse cx="178" cy="164" rx="23" ry="31" fill="var(--c-headset)"/>
+    <ellipse cx="178" cy="164" rx="13" ry="20" fill="none" stroke="var(--c-lime)" stroke-width="3"/>
+    <path d="M170 192 C176 238 240 240 274 200" fill="none" stroke="var(--c-headset)" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="276" cy="198" r="11" fill="var(--c-headset)"/>
+    <circle class="np-mic-led" cx="276" cy="198" r="4.5" fill="var(--c-lime)"/>
+  </g></svg></span>
+    </div>
+    <div class="np-qa" data-reveal>
+<div class="np-qa-item" data-open="true" :data-open="fq === 0 ? 'true' : 'false'">
+  <h3><button type="button" class="np-qa-q" id="qa-q-0" aria-expanded="true" :aria-expanded="fq === 0 ? 'true' : 'false'" aria-controls="qa-a-0" @click="fq = fq === 0 ? -1 : 0"><span>¿Por qué no cambiar la coma por un punto?</span><svg class="np-ic np-qa-plus" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg></button></h3>
+  <div class="np-qa-a" id="qa-a-0" role="region" aria-labelledby="qa-q-0" v-show="fq === 0"><p>Porque el significado de <code>.</code> y <code>,</code> depende de quién escribió el número. Cambiarlos arregla <code>"1,5"</code> y rompe <code>"1.234,56"</code> y <code>"1,234"</code>. <code>parse(text, locale)</code> lee en cambio los separadores de esa configuración regional desde <code>Intl.NumberFormat</code>.</p></div>
+</div>
+<div class="np-qa-item" data-open="false" :data-open="fq === 1 ? 'true' : 'false'">
+  <h3><button type="button" class="np-qa-q" id="qa-q-1" aria-expanded="false" :aria-expanded="fq === 1 ? 'true' : 'false'" aria-controls="qa-a-1" @click="fq = fq === 1 ? -1 : 1"><span>¿Qué hace parseFloat con 1.234,56?</span><svg class="np-ic np-qa-plus" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg></button></h3>
+  <div class="np-qa-a" id="qa-a-1" role="region" aria-labelledby="qa-q-1" style="display:none" v-show="fq === 1"><p>Lee caracteres mientras parezcan un número en inglés y se detiene en el primero que no lo parece, así que <code>parseFloat("1.234,56")</code> es <code>1.234</code>. Un número incorrecto pasa todas las comprobaciones de <code>isNaN</code>, lo que lo hace peor que un error.</p></div>
+</div>
+<div class="np-qa-item" data-open="false" :data-open="fq === 2 ? 'true' : 'false'">
+  <h3><button type="button" class="np-qa-q" id="qa-q-2" aria-expanded="false" :aria-expanded="fq === 2 ? 'true' : 'false'" aria-controls="qa-a-2" @click="fq = fq === 2 ? -1 : 2"><span>¿Cómo obtengo la moneda de un precio?</span><svg class="np-ic np-qa-plus" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg></button></h3>
+  <div class="np-qa-a" id="qa-a-2" role="region" aria-labelledby="qa-q-2" style="display:none" v-show="fq === 2"><p><code>parseCurrency("R$ 1.234,56", "pt-BR")</code> devuelve el monto <code>1234.56</code> y el código <code>"BRL"</code>. Agrega <code>toMinorUnits: true</code> para obtener centavos enteros exactos.</p></div>
+</div>
+<div class="np-qa-item" data-open="false" :data-open="fq === 3 ? 'true' : 'false'">
+  <h3><button type="button" class="np-qa-q" id="qa-q-3" aria-expanded="false" :aria-expanded="fq === 3 ? 'true' : 'false'" aria-controls="qa-a-3" @click="fq = fq === 3 ? -1 : 3"><span>¿Y si no conozco la configuración regional?</span><svg class="np-ic np-qa-plus" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg></button></h3>
+  <div class="np-qa-a" id="qa-a-3" role="region" aria-labelledby="qa-q-3" style="display:none" v-show="fq === 3"><p>Pégalo en el micrófono de la sala, al inicio de esta página. Para un valor, <code>detect(text)</code> deduce el separador decimal e indica cuando no puede estar seguro. Para una columna, <code>parseColumn(values)</code> deja que las celdas claras decidan por las ambiguas.</p></div>
+</div>
+<div class="np-qa-item" data-open="false" :data-open="fq === 4 ? 'true' : 'false'">
+  <h3><button type="button" class="np-qa-q" id="qa-q-4" aria-expanded="false" :aria-expanded="fq === 4 ? 'true' : 'false'" aria-controls="qa-a-4" @click="fq = fq === 4 ? -1 : 4"><span>¿Lee 1.5K o 2,5 Mio.?</span><svg class="np-ic np-qa-plus" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg></button></h3>
+  <div class="np-qa-a" id="qa-a-4" role="region" aria-labelledby="qa-q-4" style="display:none" v-show="fq === 4"><p>Sí. <code>parse("1.5K", "en-US")</code> es <code>1500</code> y <code>parse("2,5 Mio.", "de-DE")</code> es <code>2500000</code>. Las palabras compactas de cada configuración regional vienen de <code>Intl.NumberFormat</code>, así que no hay ninguna lista que mantener.</p></div>
+</div>
+<div class="np-qa-item" data-open="false" :data-open="fq === 5 ? 'true' : 'false'">
+  <h3><button type="button" class="np-qa-q" id="qa-q-5" aria-expanded="false" :aria-expanded="fq === 5 ? 'true' : 'false'" aria-controls="qa-a-5" @click="fq = fq === 5 ? -1 : 5"><span>¿Dónde funciona?</span><svg class="np-ic np-qa-plus" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg></button></h3>
+  <div class="np-qa-a" id="qa-a-5" role="region" aria-labelledby="qa-q-5" style="display:none" v-show="fq === 5"><p>Node.js 18 y posteriores, Deno, Bun y navegadores modernos. No tiene dependencias, incluye ESM, CommonJS y tipos de TypeScript, y pesa cerca de 7 kB comprimido.</p></div>
+</div>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="np-foot">
+  <div class="np-wrap np-foot-grid">
+    <div class="np-foot-brand">
+      <a class="np-brand" href="./"><span class="np-brand-lamp" aria-hidden="true"></span><span class="np-word">number<b>parrot</b></span></a>
+      <p>Pico repite cada número tal como se quiso decir, en todas las configuraciones regionales que conoce tu entorno. Licencia MIT, cero dependencias.</p>
+      <div class="np-foot-social">
+        <a class="np-iconbtn" href="https://github.com/kwy404/numberparrot" aria-label="numberparrot en GitHub"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-github"></use></svg></a>
+        <a class="np-iconbtn" href="https://www.npmjs.com/package/numberparrot" aria-label="numberparrot en npm"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-package"></use></svg></a>
+        <a class="np-iconbtn" href="https://github.com/kwy404/numberparrot/blob/main/CHANGELOG.md" aria-label="Historial de cambios"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-history"></use></svg></a>
+      </div>
+    </div>
+    <nav aria-labelledby="ft-site"><p class="np-foot-title" id="ft-site">En este sitio</p><ul>
+      <li><a href="./#floor">Sala</a></li><li><a href="./#hall">Pleno</a></li><li><a href="./#record">Acta</a></li><li><a href="./#cases">Casos</a></li><li><a href="api.html">Referencia de la API</a></li><li><a href="./#qa">FAQ</a></li><li><a href="https://github.com/kwy404/numberparrot/issues">Reportar un problema</a></li>
+    </ul></nav>
+    <nav aria-labelledby="ft-guides"><p class="np-foot-title" id="ft-guides">Guías</p><ul>
+      <li><a href="parsefloat-comma-decimal-separator.html">parseFloat y las comas</a></li><li><a href="parse-localized-number-javascript.html">Leer la salida de Intl</a></li><li><a href="parse-currency-string-javascript.html">Cadenas de moneda</a></li><li><a href="arabic-digits-to-number-javascript.html">Otras escrituras de dígitos</a></li><li><a href="compact-number-abbreviations-javascript.html">1.5K y 2,5 Mio.</a></li>
+    </ul></nav>
+    <nav aria-labelledby="ft-more"><p class="np-foot-title" id="ft-more">Más de kwy404</p><ul class="np-foot-more">
+      <li><a href="https://kwy404.github.io/monsoon/">Monsoon</a></li><li><a href="https://kwy404.github.io/Voodoo.js/">Voodoo.js</a></li><li><a href="https://kwy404.github.io/glyphfox/">glyphfox</a></li><li><a href="https://kwy404.github.io/breakhound/">breakhound</a></li><li><a href="https://kwy404.github.io/vueleap/">vueleap</a></li><li><a href="https://kwy404.github.io/graphemely/">graphemely</a></li><li><a href="https://kwy404.github.io/edgegoat/">edgegoat</a></li><li><a href="https://kwy404.github.io/cookieowl/">cookieowl</a></li><li><a href="https://kwy404.github.io/installkite/">installkite</a></li><li><a href="https://kwy404.github.io/a11ymedic/">a11ymedic</a></li><li><a href="https://kwy404.github.io/fontsketch/">fontsketch</a></li><li><a href="https://kwy404.github.io/kastor/">kastor</a></li>
+    </ul></nav>
+  </div>
+  <div class="np-wrap"><div class="np-foot-bottom">
+    <p>Hecho por <strong>Alexandre Kohler</strong> <a class="np-foot-me" href="https://github.com/kwy404" rel="me noopener" aria-label="Alexandre Kohler en GitHub"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-github"></use></svg>GitHub</a> <a class="np-foot-me" href="https://www.linkedin.com/in/alexandre-silva-173687256/" rel="me noopener" aria-label="Alexandre Kohler en LinkedIn"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-linkedin"></use></svg>LinkedIn</a></p>
+    <p>Construido con <a href="https://github.com/kwy404/monsoon">Monsoon</a>, <a href="https://github.com/kwy404/Voodoo.js">Voodoo.js</a> y <a href="https://github.com/kwy404/glyphfox">glyphfox</a>.</p>
+  </div></div>
+</footer>
+<dialog id="np-search" class="np-search" aria-label="Buscar en la documentación">
+  <div class="np-search-box">
+    <label class="np-search-field"><svg class="np-ic" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg><span class="sr-only">Buscar en la documentación</span>
+      <input type="search" placeholder="Busca guías, funciones y configuraciones regionales" autocomplete="off" spellcheck="false" v-model="q" @keydown.down.prevent="move(1)" @keydown.up.prevent="move(-1)" @keydown.enter.prevent="go()" @keydown.esc.prevent="closeSearch()">
+    </label>
+    <div class="np-search-list" role="listbox" aria-label="Resultados">
+      <a class="np-hit" role="option" v-for="(hit, i) in hits" :key="hit.url" :href="hit.url" :aria-selected="i === sel ? 'true' : 'false'" @mouseenter="sel = i" @click="closeSearch()"><span class="np-hit-kind" v-text="hit.kind"></span><span class="np-hit-title" v-text="hit.title"></span><span class="np-hit-text" v-text="hit.text"></span></a>
+      <p class="np-search-empty" v-show="!hits.length" style="display:none">Sin resultados. Prueba parse, currency, árabe o pt-BR.</p>
+    </div>
+    <div class="np-search-foot"><span><kbd>Enter</kbd> abrir</span><span><kbd>Up</kbd> <kbd>Down</kbd> mover</span><span><kbd>Esc</kbd> cerrar</span></div>
+  </div>
+  <form method="dialog" class="np-search-back"><button aria-label="Cerrar la búsqueda">Cerrar</button></form>
+</dialog>
+</body>
+</html>
