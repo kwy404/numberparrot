@@ -1,6 +1,6 @@
 {
   "name": "numberparrot",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Parse numbers and currency strings written in any locale back into JavaScript numbers.",
   "keywords": [
     "number",
@@ -52,19 +52,24 @@
   "scripts": {
     "build": "tsup && node scripts/copy-docs.mjs",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint . && node scripts/check-chars.mjs",
+    "lint": "eslint . && node scripts/check-chars.mjs && node scripts/check-i18n.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "size": "node scripts/size.mjs",
-    "docs": "node scripts/build-assets.mjs && node scripts/seasons-art.mjs && node scripts/build-docs.mjs && npm run docs:highlight",
-    "docs:highlight": "node scripts/highlight-docs.mjs",
-    "prepublishOnly": "npm run build && npm test"
+    "docs": "node scripts/fonts.mjs && node scripts/seasons-art.mjs && node site/build.mjs",
+    "prepublishOnly": "npm run build && npm test",
+    "check:i18n": "node scripts/check-i18n.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
+    "@fontsource-variable/anybody": "^5.3.0",
+    "@fontsource-variable/murecho": "^5.3.1",
+    "@fontsource/b612-mono": "^5.3.0",
+    "@fontsource/be-vietnam-pro": "^5.3.0",
     "@types/node": "^20.19.43",
     "esbuild": "^0.28.2",
     "eslint": "^9.39.5",
+    "glyphfox": "^1.4.1",
     "shiki": "^3.23.0",
     "tsup": "^8.5.1",
     "typescript": "~5.9.3",
