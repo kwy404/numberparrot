@@ -1,4 +1,4 @@
-<p align="right"><b>English</b> | <a href="https://github.com/kwy404/numberparrot/blob/main/i18n/README.pt-BR.md">Português (Brasil)</a></p>
+<p align="right"><b>English</b> | <a href="https://github.com/kwy404/numberparrot/blob/main/i18n/README.pt-BR.md">Português (Brasil)</a> | <a href="https://github.com/kwy404/numberparrot/blob/main/i18n/README.es.md">Español</a> | <a href="https://github.com/kwy404/numberparrot/blob/main/i18n/README.ja.md">日本語</a></p>
 
 <p align="center">
   <picture>
@@ -31,7 +31,7 @@
 npm install numberparrot
 ```
 
-Zero dependencies. ESM, CommonJS and TypeScript types. Node.js 18 and newer, Deno, Bun and modern browsers. About 7 kB gzipped for the whole library, 3.6 kB for `parse` alone.
+Zero dependencies. ESM, CommonJS and TypeScript types. Node.js 18 and newer, Deno, Bun and modern browsers. About 7 kB gzipped for the whole library, 4 kB for `parse` alone.
 
 ## Quick start
 
@@ -45,6 +45,8 @@ parse("12,34,567.89", "en-IN");   // 1234567.89
 parse("١٬٢٣٤٫٥٦", "ar-EG");       // 1234.56
 parse("(1.234,56)", "de-DE");     // -1234.56
 parse("1.234,56", "en-US");       // NaN: not an en-US number
+parse("1,5 Mio.", "de-DE");       // 1500000 (compact words are read too)
+parse("2.5K", "en-US");           // 2500
 
 parseCurrency("R$ 1.234,56", "pt-BR");
 // { amount: 1234.56, currency: "BRL", symbol: "R$", fractionDigits: 2 }
@@ -59,6 +61,7 @@ parseColumn(["1,234", "12,5", "1.000,00"]).values;
 
 - **Any locale** your runtime's `Intl` knows: separators, digits and symbols come from `Intl.NumberFormat`.
 - **Prices** with symbols or ISO codes on either side, and exact integer cents with `toMinorUnits` (`"0,29"` is `29`, never `28.999999999999996`).
+- **Compact numbers** such as `1.5K`, `2,5 Mio.`, `1,2 mil` and `3億`: the word comes from `Intl.NumberFormat` with `notation: "compact"`, so it follows the locale, and it is never dropped silently.
 - **Any digits**: Arabic-Indic, Persian, Devanagari, Bengali, Thai, full width and every other Unicode digit.
 - **Accounting negatives** in parentheses, a trailing minus and the Unicode minus sign.
 - **Unknown formats**: `detect()` reads one value and flags real ambiguity like `"1,234"`; `parseColumn()` reads a whole column.
@@ -86,6 +89,7 @@ Options: `strict` (throw with a reason, exact separators only), `keepPercent` (`
 - [Reading numbers back from Intl.NumberFormat](https://kwy404.github.io/numberparrot/parse-localized-number-javascript.html)
 - [Currency strings and exact cents](https://kwy404.github.io/numberparrot/parse-currency-string-javascript.html)
 - [Arabic, Persian and other digit scripts](https://kwy404.github.io/numberparrot/arabic-digits-to-number-javascript.html)
+- [Parse 1.5K, 2.5M and 1,5 Mio. in JavaScript](https://kwy404.github.io/numberparrot/compact-number-abbreviations-javascript.html)
 
 ## Contributing
 
@@ -107,7 +111,7 @@ Issues and pull requests are welcome. See [CONTRIBUTING.md](https://github.com/k
 
 ## Author
 
-Made by Alexandre Kohler ([GitHub](https://github.com/kwy404), [LinkedIn](https://www.linkedin.com/in/alexandre-silva-173687256/)). The site is [built with Monsoon](https://kwy404.github.io/monsoon/) and its interactive parts are built with [Voodoo.js](https://kwy404.github.io/Voodoo.js/).
+Made by Alexandre Kohler ([GitHub](https://github.com/kwy404), [LinkedIn](https://www.linkedin.com/in/alexandre-silva-173687256/)). The site is built with [Monsoon](https://kwy404.github.io/monsoon/), [Voodoo.js](https://kwy404.github.io/Voodoo.js/) and [glyphfox](https://kwy404.github.io/glyphfox/), and it comes in English, Portuguese, Spanish and Japanese.
 
 ## License
 
