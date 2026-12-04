@@ -148,3 +148,56 @@ export function localeData(locale?: LocaleInput): LocaleData {
 export function getLocaleInfo(locale?: LocaleInput): LocaleInfo {
   return localeData(locale).info;
 }
+
+const compactCache = new WeakMap<LocaleData, ReadonlyMap<string, number>>();
+
+/**
+ * Compact number words of a locale ("K", "M", "Mio.", "mil", the Japanese man),
+ * mapped to the power of ten they stand for. Read from `Intl.NumberFormat` with
+ * `notation: "compact"`, short and long, the first time a locale needs them.
+ * @internal
+ */
+export function compactUnits(data: LocaleData): ReadonlyMap<string, number> {
+  let units = compactCache.get(data);
+  if (units) return units;
+  const found = new Map<string, number>();
+  const tag = data.info.locale;
+  for (const compactDisplay of ["short", "long"] as const) {
+    let nf: Intl.NumberFormat;
+    try {
+      nf = new Intl.NumberFormat(tag, { notation: "compact", compactDisplay, numberingSystem: "latn" });
+    } catch {
+      continue;
+    }
+    for (let e = 3; e <= 15; e++) {
+      const parts = nf.formatToParts(10 ** e);
+      const word = parts.find((p) => p.type === "compact")?.value.trim();
+      if (!word || found.has(word)) continue;
+      const shown = parts
+        .filter((p) => p.type === "integer")
+        .map((p) => p.value)
+        .join("");
+      if (/^10*$/.test(shown)) found.set(word, e - (shown.length - 1));
+    }
+  }
+  units = found;
+  compactCache.set(data, units);
+  return units;
+}
+
+/** @internal Power of ten of a compact word, or null when the text is not one. */
+export function compactExponent(token: string, data: LocaleData, strict: boolean): number | null {
+  const units = compactUnits(data);
+  const bare = token.endsWith(".") ? token.slice(0, -1) : token;
+  const direct = units.get(token) ?? units.get(bare) ?? units.get(`${bare}.`);
+  if (direct !== undefined || strict) return direct ?? null;
+  // Lenient mode also takes "k" for "K" when only one reading fits.
+  const lower = bare.toLowerCase();
+  let hit: number | null = null;
+  for (const [word, e] of units) {
+    if (word.toLowerCase().replace(/\.$/, "") !== lower) continue;
+    if (hit !== null && hit !== e) return null;
+    hit = e;
+  }
+  return hit;
+}

@@ -1,7 +1,7 @@
 import { isDigit, prepare } from "./chars";
 import { resolveCurrency } from "./currency";
 import { type Failure, fail } from "./errors";
-import type { LocaleData, SeparatorSet } from "./locale";
+import { compactExponent, type LocaleData, type SeparatorSet } from "./locale";
 
 /** @internal Successful scan of a numeric string. */
 export interface Scan {
@@ -87,6 +87,8 @@ interface AffixState {
   paren: 0 | 1 | 2;
   percent: 0 | 2 | 3;
   currency: string | null;
+  /** Power of ten of a compact word such as "K" or "Mio.", or null. */
+  compact: number | null;
 }
 
 function scanAffix(
@@ -99,6 +101,14 @@ function scanAffix(
   let token = "";
   const flush = (): Failure | null => {
     if (token === "") return null;
+    if (!isPrefix && state.compact === null) {
+      const exponent = compactExponent(token, data, strict);
+      if (exponent !== null) {
+        state.compact = exponent;
+        token = "";
+        return null;
+      }
+    }
     if (state.currency !== null) return fail("INVALID_AFFIX", `Unexpected text "${token}"`);
     if (!currencyLike(token, data, strict)) {
       return fail(
@@ -163,7 +173,7 @@ export function scan(
   if (start < 0) {
     const inf = s.indexOf("\u221E");
     if (inf < 0) return fail("NO_DIGITS", "No digits found");
-    const state: AffixState = { negative: false, plus: false, paren: 0, percent: 0, currency: null };
+    const state: AffixState = { negative: false, plus: false, paren: 0, percent: 0, currency: null, compact: null };
     const f =
       scanAffix(s.slice(0, inf), true, state, data, strict) ??
       scanAffix(s.slice(inf + 1), false, state, data, strict);
@@ -250,7 +260,7 @@ export function scan(
     return fail("INVALID_SEPARATOR", "Decimal separator without digits on both sides");
   }
 
-  const state: AffixState = { negative: false, plus: false, paren: 0, percent: 0, currency: null };
+  const state: AffixState = { negative: false, plus: false, paren: 0, percent: 0, currency: null, compact: null };
   const f = scanAffix(prefix, true, state, data, strict) ?? scanAffix(suffix, false, state, data, strict);
   if (f) return f;
   if (state.paren === 1) return fail("INVALID_SIGN", "Unbalanced parentheses");
@@ -263,7 +273,7 @@ export function scan(
     negative: state.negative || state.paren === 2,
     int: intRuns.join(""),
     frac,
-    exp,
+    exp: exp + (state.compact ?? 0),
     percent: state.percent,
     currencyText: state.currency,
     decimal: decimalAt >= 0 ? (marks[decimalAt] as string) : null,
