@@ -11,7 +11,8 @@
 // locale picker) are prerendered here with the same pure functions the browser runs
 // (docs/board-model.js), so every page is complete without JavaScript and Voodoo.js only takes
 // over. Styling is docs/site.css on top of Monsoon; the icons are glyphfox.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createHighlighter } from 'shiki';
@@ -22,6 +23,28 @@ import {
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
+
+// Asset versioning: every local script and stylesheet is linked with ?v=<hash of the sources>, and the
+// module imports inside docs/site.js and docs/board-model.js carry the same hash, so a browser never runs a
+// cached old script against new markup. The hash covers the assets and every text the pages are built from.
+const ASSET_FILES = ['site.css', 'site.js', 'board-model.js', 'numberparrot.js', 'seasons.js', 'fonts/fonts.css'];
+const VERSIONED = /(from\s+|import\()(["'])(\.\/[\w.-]+\.js)(?:\?v=[0-9a-f]+)?\2/g;
+const bare = (s) => s.replace(/\?v=[0-9a-f]{6,}/g, '');
+const sourcesOf = (dir, ext) => readdirSync(join(root, dir)).filter((f) => f.endsWith(ext)).sort().map((f) => `${dir}/${f}`);
+const ASSET_V = (() => {
+  const h = createHash('sha256');
+  for (const f of [...ASSET_FILES.map((x) => `docs/${x}`), ...sourcesOf('site/i18n', '.json'), ...sourcesOf('site/content', '.mjs')]) {
+    h.update(f).update(bare(readFileSync(join(root, f), 'utf8')));
+  }
+  return h.digest('hex').slice(0, 10);
+})();
+for (const f of ['site.js', 'board-model.js']) {
+  const file = join(root, 'docs', f);
+  const before = readFileSync(file, 'utf8');
+  const after = before.replace(VERSIONED, (_, pre, q, path) => `${pre}${q}${path}?v=${ASSET_V}${q}`);
+  if (after !== before) writeFileSync(file, after);
+}
+const v = (path) => `${path}?v=${ASSET_V}`;
 const SITE = 'https://kwy404.github.io/numberparrot/';
 const REPO = 'https://github.com/kwy404/numberparrot';
 const NPM = 'https://www.npmjs.com/package/numberparrot';
@@ -111,7 +134,7 @@ function head({ lang, t, file, title, description, jsonld, type, base, i18n }) {
 <meta name="color-scheme" content="light dark">
 ${FORCE_STYLE}
 ${file === 'index.html' && lang === 'en' ? LANG_BOOT : ''}
-<script src="${base}seasons.js"></script>
+<script src="${v(base + 'seasons.js')}"></script>
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${url}">
@@ -139,11 +162,11 @@ ${alternates}
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preload" href="${base}fonts/anybody-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${base}fonts/be-vietnam-pro-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="${base}fonts/fonts.css">
+<link rel="stylesheet" href="${v(base + 'fonts/fonts.css')}">
 <link rel="stylesheet" href="${MONSOON_CSS}">
-<link rel="stylesheet" href="${base}site.css">
+<link rel="stylesheet" href="${v(base + 'site.css')}">
 <script src="${VOODOO}" data-manual defer></script>
-<script type="module" src="${base}site.js"></script>
+<script type="module" src="${v(base + 'site.js')}"></script>
 <script type="application/json" id="np-i18n">${JSON.stringify(i18n).replaceAll('<', '\\u003c')}</script>
 <script type="application/ld+json">${JSON.stringify(jsonld)}</script>
 </head>`;
@@ -450,7 +473,7 @@ async function buildLanguage(lang) {
   const i18n = {
     lang,
     base,
-    index: 'search-index.js',
+    index: v('search-index.js'),
     common: { copy: t('common.copy'), copied: t('common.copied') },
     js: t.data.js,
     season: t.data.season,
@@ -876,8 +899,8 @@ ${FORCE_STYLE}
 <meta name="robots" content="noindex">
 <meta name="description" content="${esc(t('notfound.description'))}">
 <link rel="icon" href="/numberparrot/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/numberparrot/fonts/fonts.css">
-<link rel="stylesheet" href="/numberparrot/site.css">
+<link rel="stylesheet" href="${v('/numberparrot/fonts/fonts.css')}">
+<link rel="stylesheet" href="${v('/numberparrot/site.css')}">
 <script>(function(){try{var l=localStorage.getItem('numberparrot:lang')||(navigator.language||'').slice(0,2).toLowerCase();if(l==='pt'||l==='es'||l==='ja'){document.addEventListener('DOMContentLoaded',function(){document.documentElement.lang=l==='pt'?'pt-BR':l;var b=document.querySelectorAll('.np-lost-block');for(var i=0;i<b.length;i++)b[i].hidden=b[i].getAttribute('data-lang')!==l})}}catch(e){}})();</script>
 </head>
 <body class="np-body-lost">
