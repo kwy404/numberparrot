@@ -58,37 +58,6 @@ const favicon = svg(400, 400, `\n  <title>numberparrot</title>${picoHead()}`);
 write("docs/favicon.svg", favicon);
 write("assets/favicon.svg", favicon);
 
-// Banner (light and dark) ------------------------------------------------------
-function banner(dark) {
-  const bg = dark ? "#0F1722" : "#F6FBF8";
-  const fg = dark ? "#F3F6FA" : C.ink;
-  const muted = dark ? "#A9B6C6" : "#4A5A6C";
-  const card = dark ? "#1A2533" : C.white;
-  const border = dark ? "#2C3A4C" : "#DCE7E0";
-  return svg(
-    1280,
-    400,
-    `
-  <title>numberparrot: parse localized numbers and currency strings in JavaScript</title>
-  <rect width="1280" height="400" rx="28" fill="${bg}"/>
-  <circle cx="1180" cy="40" r="140" fill="${C.green}" opacity="0.10"/>
-  <circle cx="60" cy="380" r="110" fill="${C.yellow}" opacity="0.14"/>
-  <g transform="translate(60 40) scale(0.8)">${pico()}</g>
-  <text x="420" y="150" font-family="${SANS}" font-size="84" font-weight="800" fill="${fg}" letter-spacing="-2">number<tspan fill="${C.green}">parrot</tspan></text>
-  <text x="424" y="204" font-family="${SANS}" font-size="30" fill="${muted}">Parse localized numbers and currency strings in JavaScript</text>
-  <g font-family="${MONO}" font-size="26">
-    <rect x="424" y="248" width="760" height="96" rx="18" fill="${card}" stroke="${border}" stroke-width="2"/>
-    <text x="452" y="290" fill="${muted}">parseFloat("1.234,56")</text>
-    <text x="900" y="290" fill="${C.red}" font-weight="700">// 1.234</text>
-    <text x="452" y="326" fill="${fg}">parse("1.234,56", "pt-BR")</text>
-    <text x="900" y="326" fill="${C.green}" font-weight="700">// 1234.56</text>
-  </g>`,
-    ' role="img" aria-label="numberparrot banner"',
-  );
-}
-write("assets/banner.svg", banner(false));
-write("assets/banner-dark.svg", banner(true));
-
 // Feature icons ------------------------------------------------------------------
 const ICON_STROKE = `fill="none" stroke="${C.ink}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"`;
 const icons = {

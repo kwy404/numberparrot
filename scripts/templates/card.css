@@ -1,0 +1,10 @@
+/* Layout of the social images; the art and colors come from docs/site.css. */
+html, body { margin: 0; width: var(--w); height: var(--h); overflow: hidden; }
+.np-card-img { display: grid; grid-template-columns: 1fr 470px; align-items: center; gap: 36px; box-sizing: border-box; padding: 40px 56px 40px 64px; }
+.np-card-brand { display: flex; align-items: center; gap: 12px; margin: 0 0 18px; }
+.np-card-brand .np-word { font-size: 34px; }
+.np-card-ver { padding: 2px 10px; border: 2px solid var(--c-line); border-radius: 99px; font: 700 16px var(--f-mono); color: var(--c-soft); }
+.np-card-img h1 { font: 800 54px/1.05 var(--f-display); font-stretch: 114%; letter-spacing: -.02em; margin: 0; }
+.np-card-sub { margin: 18px 0 0; font: 500 21px/1.5 var(--f-body); color: var(--c-soft); }
+.np-card-url { margin: 18px 0 0; font: 700 18px var(--f-mono); color: var(--c-limeink); }
+.np-card-art { width: 470px; }
