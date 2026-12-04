@@ -98,7 +98,9 @@
   }
 
   function ready() {
-    var name = label(s.id, br) + " mode", hero = document.querySelector(".np-hero");
+    var words = null;
+    try { words = JSON.parse(document.getElementById("np-i18n").textContent).season; } catch { /* English names */ }
+    var name = words && words[s.id] ? words.mode.replace("{name}", words[s.id]) : label(s.id, br) + " mode", hero = document.querySelector(".np-hero");
     document.querySelectorAll("[data-pico]").forEach(function (el) { el.insertAdjacentHTML("beforeend", imgs("pico", "np-pico-season")); });
     if (hero) {
       hero.insertAdjacentHTML("afterbegin", '<div class="np-season-hero" aria-hidden="true">' + imgs("hero", "") + "</div>");

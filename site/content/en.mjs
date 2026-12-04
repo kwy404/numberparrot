@@ -1,10 +1,11 @@
-// Content of the guide pages. Each body is plain HTML; scripts/build-docs.mjs wraps it
-// in the reference layout, adds heading anchors and a table of contents, and
-// scripts/highlight-docs.mjs turns every <pre data-lang> block into a code frame.
+// English content of the guide pages and the API reference. Each body is plain HTML;
+// site/build.mjs wraps it in the reference layout, adds heading anchors and a table of
+// contents, and turns every <pre data-lang> block into a highlighted code frame. The
+// translations in pt.mjs, es.mjs and ja.mjs keep the same structure and the same code.
 export const esc = (s) =>
   String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-/** A code example, highlighted later by scripts/highlight-docs.mjs. */
+/** A code example, highlighted by site/build.mjs. */
 export const code = (text, lang = "ts", title = lang === "sh" ? "Terminal" : `example.${lang}`) =>
   `<pre data-lang="${lang}" data-title="${esc(title)}"><code>${esc(text.trim())}</code></pre>`;
 
@@ -241,4 +242,66 @@ normalizeInput("١٢٫٥", "ar-EG");
 // { text: "12٫5", value: 12.5, valid: true, complete: true }`)}
 `,
   },
+  {
+    file: "compact-number-abbreviations-javascript.html",
+    nav: "1.5K and 2,5 Mio.",
+    title: "Parse 1.5K, 2.5M and 1,5 Mio. in JavaScript",
+    description:
+      "Turn compact numbers such as 1.5K, 2.5M, 2,5 Mio. or 3億 into real numbers with the words of each locale, and see why a regex for k and m breaks.",
+    summary: "1.5K, 2,5 Mio. and 3億 to real numbers, in every locale.",
+    body: () => `
+<p class="lead"><code>Intl.NumberFormat</code> prints 1500 as <code>1.5K</code> in compact notation. Turning that text back into 1500 is up to you, and most code quietly keeps the 1.5 and drops the K.</p>
+
+<h2>What parseFloat does with a suffix</h2>
+${code(`parseFloat("1.5K");    // 1.5   (the K is ignored)
+parseFloat("2,5 Mio."); // 2     (stops at the comma)
+Number("1.5K");        // NaN`)}
+<p class="callout warn">A wrong number is worse than <code>NaN</code>. A chart that shows 1.5 where the data says 1,500 looks fine until someone reads it.</p>
+
+<h2>Why a table of k, m and b is not enough</h2>
+<p>The common fix is a small map from <code>k</code>, <code>m</code> and <code>b</code> to powers of ten. It works for English and fails everywhere else, because every language has its own compact words, and the same letter can mean different things:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Text</th><th>Locale</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>1.5K</code></td><td>en-US</td><td>1500</td></tr>
+<tr><td><code>2,5 Mio.</code></td><td>de-DE</td><td>2500000</td></tr>
+<tr><td><code>1,5 mil</code></td><td>es-ES, pt-BR</td><td>1500</td></tr>
+<tr><td><code>1,5 M</code></td><td>es-ES</td><td>1500000</td></tr>
+<tr><td><code>1,5 mi</code></td><td>pt-BR</td><td>1500000</td></tr>
+<tr><td><code>1.5万</code></td><td>ja-JP</td><td>15000</td></tr>
+</tbody></table></div>
+<p>A map keyed on letters reads <code>mi</code> as nothing and <code>M</code> in Spanish as million only by luck. Japanese groups digits by ten thousands (<code>万</code>), not thousands, so even the power of ten is different.</p>
+
+<h2>The fix</h2>
+<p>Pass the locale the number was written in. numberparrot reads the compact words of that locale from <code>Intl.NumberFormat</code> itself, so there is no list to keep up to date, and multiplies the digits as text, so there is no floating point drift:</p>
+${code(`import { parse } from "numberparrot";
+
+parse("1.5K", "en-US");        // 1500
+parse("1.15B", "en-US");       // 1150000000
+parse("2,5 Mio.", "de-DE");    // 2500000
+parse("1,5 mil", "pt-BR");     // 1500
+parse("1.5万", "ja-JP");        // 15000
+parse("1.5k", "en-US");        // 1500 (any case, when only one reading fits)`)}
+
+<h2>Currency, columns and unknown locales</h2>
+<p>Compact words work next to a currency, in <code>detect</code> and in <code>parseColumn</code>, where the words of any candidate locale count:</p>
+${code(`import { parseCurrency, detect, parseColumn } from "numberparrot";
+
+parseCurrency("$1.5K", "en-US");
+// { amount: 1500, currency: "USD", symbol: "$", fractionDigits: 2 }
+
+detect("1,5 Mio.").value;                       // 1500000
+parseColumn(["1,5 Mio.", "2 Mrd."]).values;     // [1500000, 2000000000]`)}
+
+<h2>Strict mode</h2>
+<p>In strict mode only the exact compact words of the locale are accepted, in the exact case Intl prints them. Anything else throws, so a lowercase <code>k</code> or a word from another language is never guessed:</p>
+${code(`parse("1.5K", "en-US", { strict: true });  // 1500
+parse("1.5k", "en-US", { strict: true });  // throws UNKNOWN_CURRENCY`)}
+
+<h2>What it guarantees</h2>
+<p>The test suite formats values with <code>notation: "compact"</code>, short and long, in 17 locales and parses them back. The result is either the exact value or <code>NaN</code>, never a different number.</p>
+`,
+  },
 ];
+
+export { API } from "./en-api.mjs";

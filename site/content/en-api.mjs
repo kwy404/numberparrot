@@ -1,4 +1,5 @@
 // The API reference, one entry per export. Used by api.html and the home page.
+// Translations live in pt.mjs, es.mjs and ja.mjs next to this file.
 
 const opt = (rows) => `<div class="table-wrap"><table>
 <thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
@@ -27,7 +28,7 @@ ${opt([
   ["keepPercent", "boolean", "<code>false</code>", "Return <code>15</code> for <code>\"15%\"</code> instead of <code>0.15</code>."],
   ["looseGrouping", "boolean", "<code>false</code>", "Accept group separators anywhere (<code>\"1,23,4\"</code>). By default they must sit where thousands, or Indian lakh and crore, groups go."],
 ])}
-<p>Besides the locale's own format, the default lenient mode accepts any whitespace (including U+00A0 and U+202F) or apostrophe as a group separator, the other one of <code>.</code> and <code>,</code> as a group separator, a leading (<code>.5</code>) or trailing (<code>5.</code>) decimal separator, signs and currency on either side, exponents (<code>E</code>, <code>e</code>, <code>×10^</code>), <code>∞</code>, and digits in any script.</p>`,
+<p>Besides the locale's own format, the default lenient mode accepts any whitespace (including U+00A0 and U+202F) or apostrophe as a group separator, the other one of <code>.</code> and <code>,</code> as a group separator, a leading (<code>.5</code>) or trailing (<code>5.</code>) decimal separator, signs and currency on either side, exponents (<code>E</code>, <code>e</code>, <code>×10^</code>), <code>∞</code>, compact words such as <code>1.5K</code> or <code>2,5 Mio.</code> (read from <code>Intl</code> for the locale), and digits in any script.</p>`,
   },
   {
     id: "try-parse",
