@@ -1,4 +1,4 @@
-import { type Scan, scan, toNumber } from "./core";
+import { type Scan, type ScanOptions, scan, toNumber } from "./core";
 import { NumberParseError, type ParseErrorCode } from "./errors";
 import { type LocaleData, type LocaleInput, localeData } from "./locale";
 
@@ -25,7 +25,7 @@ export interface ParseOptions {
 export function run(
   input: unknown,
   data: LocaleData,
-  options: ParseOptions | undefined,
+  options: (ParseOptions & Pick<ScanOptions, "compactIn">) | undefined,
 ): Scan | null {
   const strict = options?.strict === true;
   if (typeof input !== "string") {
@@ -43,7 +43,11 @@ export function run(
 }
 
 /** @internal */
-export function parseWith(input: unknown, data: LocaleData, options?: ParseOptions): number {
+export function parseWith(
+  input: unknown,
+  data: LocaleData,
+  options?: ParseOptions & Pick<ScanOptions, "compactIn">,
+): number {
   if (typeof input === "number") {
     if (options?.strict && !Number.isFinite(input)) {
       throw new NumberParseError("OUT_OF_RANGE", "Number is not finite", input, data.info.locale);

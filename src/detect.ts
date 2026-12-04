@@ -63,8 +63,14 @@ function separators(decimal: string | null, group: string | null): SeparatorSet 
   return { decimals, groups };
 }
 
-function valueFor(text: string, data: LocaleData, decimal: string | null, group: string | null): number {
-  const result = scan(text, data, {}, separators(decimal, group));
+function valueFor(
+  text: string,
+  data: LocaleData,
+  decimal: string | null,
+  group: string | null,
+  compactIn: readonly LocaleData[],
+): number {
+  const result = scan(text, data, { compactIn }, separators(decimal, group));
   return result.ok ? toNumber(result) : NaN;
 }
 
@@ -166,7 +172,7 @@ export function detect(input: string, candidates: readonly string[] = DEFAULT_CA
     confidence: number,
     reason: string,
   ): DetectResult => {
-    const value = valueFor(text, first, decimal, group);
+    const value = valueFor(text, first, decimal, group, datas);
     if (Number.isNaN(value)) {
       return result(NaN, decimal, group, false, 0, "Separators are not positioned like any number format", [], []);
     }
@@ -233,8 +239,8 @@ export function detect(input: string, candidates: readonly string[] = DEFAULT_CA
       );
     }
     // Truly ambiguous: "1,234" or "1.234".
-    const asDecimal = valueFor(text, first, c, null);
-    const asGroup = valueFor(text, first, (NATIVE[c] as string[])[0] as string, c);
+    const asDecimal = valueFor(text, first, c, null, datas);
+    const asGroup = valueFor(text, first, (NATIVE[c] as string[])[0] as string, c, datas);
     const groupFirst = first.decimal !== c;
     const best = groupFirst ? asGroup : asDecimal;
     const decimal = groupFirst ? ((NATIVE[c] as string[])[0] as string) : c;

@@ -45,6 +45,9 @@ describe("compact number words", () => {
   it("feeds detect and parseColumn", () => {
     expect(detect("1,5K").value).toBe(1500);
     expect(parseColumn(["1.5K", "2K", "300"]).values).toEqual([1500, 2000, 300]);
+    // The words of any candidate locale count, not only the one the column ends up read in.
+    expect(detect("1,5 Mio.").value).toBe(1500000);
+    expect(parseColumn(["1,5 Mio.", "2 Mrd.", "0,5 Mio."]).values).toEqual([1500000, 2000000000, 500000]);
   });
 
   for (const locale of LOCALES) {

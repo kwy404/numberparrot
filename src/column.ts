@@ -135,7 +135,7 @@ export function parseColumn(
   datas.forEach((data, i) => {
     if (!data.loose.decimals.includes(decimal)) return;
     let read = 0;
-    for (const cell of cells) if (cell.trim() !== "" && !Number.isNaN(parseWith(cell, data))) read++;
+    for (const cell of cells) if (cell.trim() !== "" && !Number.isNaN(parseWith(cell, data, { compactIn: datas }))) read++;
     const score = read * 4 + (data.decimal === decimal ? 2 : 0) + (data.group === group ? 1 : 0);
     if (score > pickScore) {
       pick = i;
@@ -144,7 +144,7 @@ export function parseColumn(
   });
   const data = pick >= 0 ? (datas[pick] as LocaleData) : first;
   const locale = pick >= 0 ? (candidates[pick] as string) : (candidates[0] ?? data.info.locale);
-  const out = cells.map((cell) => (cell.trim() === "" ? NaN : parseWith(cell, data)));
+  const out = cells.map((cell) => (cell.trim() === "" ? NaN : parseWith(cell, data, { compactIn: datas })));
   const invalid = out.flatMap((v, i) => (Number.isNaN(v) && (cells[i] as string).trim() !== "" ? [i] : []));
   if (invalid.length > 0) {
     confidence = round(confidence * (1 - invalid.length / cells.filter((c) => c.trim() !== "").length));

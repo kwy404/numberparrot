@@ -32,6 +32,8 @@ export type ScanResult = Scan | Failure;
 export interface ScanOptions {
   readonly strict?: boolean | undefined;
   readonly looseGrouping?: boolean | undefined;
+  /** Other locales whose compact words ("Mio.", "mil") are also understood. */
+  readonly compactIn?: readonly LocaleData[] | undefined;
 }
 
 const DEFAULT_EXPONENTS = ["e", "E", "\u00D710^", "x10^", "*10^"];
@@ -97,12 +99,16 @@ function scanAffix(
   state: AffixState,
   data: LocaleData,
   strict: boolean,
+  also: readonly LocaleData[] = [],
 ): Failure | null {
   let token = "";
   const flush = (): Failure | null => {
     if (token === "") return null;
     if (!isPrefix && state.compact === null) {
-      const exponent = compactExponent(token, data, strict);
+      let exponent = compactExponent(token, data, strict);
+      for (let i = 0; exponent === null && i < also.length; i++) {
+        exponent = compactExponent(token, also[i] as LocaleData, strict);
+      }
       if (exponent !== null) {
         state.compact = exponent;
         token = "";
@@ -261,7 +267,8 @@ export function scan(
   }
 
   const state: AffixState = { negative: false, plus: false, paren: 0, percent: 0, currency: null, compact: null };
-  const f = scanAffix(prefix, true, state, data, strict) ?? scanAffix(suffix, false, state, data, strict);
+  const f = scanAffix(prefix, true, state, data, strict, options.compactIn) ??
+    scanAffix(suffix, false, state, data, strict, options.compactIn);
   if (f) return f;
   if (state.paren === 1) return fail("INVALID_SIGN", "Unbalanced parentheses");
   if (state.paren === 2 && (state.negative || state.plus)) {
