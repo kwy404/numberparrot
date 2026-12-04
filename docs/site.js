@@ -4,7 +4,7 @@
 // declare their behavior in HTML (v-model, v-text, @click, v-effect, v-theme-toggle).
 // Plain JavaScript is only used where Voodoo cannot help: the clipboard, the native dialog, focus
 // movement, the scroll reveal, the pointer tracking of Pico's eyes and the record rotation.
-import { EXAMPLES, PASTES, PLACES, boardState, cityName, computeBoard, computePaste, localeCard, record, setStrings } from "./board-model.js";
+import { EXAMPLES, PASTES, PLACES, boardState, cityName, computeBoard, computePaste, localeCard, record, setStrings } from "./board-model.js?v=fc0b2fba08";
 
 const V = window.V;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;

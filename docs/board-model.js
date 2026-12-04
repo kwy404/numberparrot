@@ -2,7 +2,7 @@
 // Shared by the browser (site.js) and the site build (site/build.mjs), which prerenders
 // the first state of every widget into the static HTML. Every sentence comes from the
 // strings of the page language, set with setStrings() (site/i18n/*.json, group "js").
-import { detect, getLocaleInfo, parse, parseColumn, parseCurrency, tryParse } from "./numberparrot.js";
+import { detect, getLocaleInfo, parse, parseColumn, parseCurrency, tryParse } from "./numberparrot.js?v=fc0b2fba08";
 
 /** 39 locales grouped by region: [locale, code, city, currency]. City names are translated by the page strings. */
 export const REGIONS = [
