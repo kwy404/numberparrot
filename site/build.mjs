@@ -205,7 +205,7 @@ function topbar({ lang, t, file, base, current }) {
     <div class="np-top-end">
       <button type="button" class="np-searchbtn" @click="openSearch()" aria-haspopup="dialog" aria-label="${esc(t('search.dialog'))}">${icon('search')}<span class="np-searchbtn-label">${esc(t('search.button'))}</span><kbd aria-hidden="true">Ctrl K</kbd></button>
       ${langMenu(lang, t, file, base)}
-      <a class="np-iconbtn np-hide-sm" href="${REPO}" aria-label="${esc(t('common.github'))}">${icon('github')}</a>
+      <a class="np-iconbtn np-hide-sm" href="https://github.com/sponsors/kwy404" rel="noopener" aria-label="Sponsor" title="Sponsor"><svg class="np-ic" viewBox="0 0 24 24" style="fill:#ea4aaa;stroke:none" aria-hidden="true" focusable="false"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 4.5 6.6 4.5c2.2 0 4 1.2 5.4 3.1 1.4-1.9 3.2-3.1 5.4-3.1 3.6 0 5.7 3.7 4.2 7.2C19.5 16.4 12 21 12 21z"/></svg></a><a class="np-iconbtn np-hide-sm" href="${REPO}" aria-label="${esc(t('common.github'))}">${icon('github')}</a>
       <button type="button" class="np-iconbtn np-theme" v-theme-toggle aria-label="${esc(t('common.theme'))}" title="${esc(t('common.themeTitle'))}"><span class="np-ti np-ti-system">${icon('system')}</span><span class="np-ti np-ti-light">${icon('sun')}</span><span class="np-ti np-ti-dark">${icon('moon')}</span></button>
       <button type="button" class="np-iconbtn np-menu-btn" aria-controls="np-mobile" aria-expanded="false" :aria-expanded="menu ? 'true' : 'false'" @click="menu = !menu" aria-label="${esc(t('common.menu'))}">${icon('menu')}</button>
     </div>
